@@ -439,3 +439,15 @@
     background-color: #997300;
     border-color: #806000;
 }
+
+/* --- END-2-END TEST RÆKKER I OVERSIGTEN --- */
+.main-row.e2e-row {
+    cursor: default;
+}
+
+.toggle-btn:disabled,
+.action-btn:disabled {
+    background-color: #e2e4e6 !important;
+    color: rgba(0, 0, 0, 0.35) !important;
+    cursor: not-allowed !important;
+}

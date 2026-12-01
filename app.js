@@ -272,9 +272,9 @@ async function genererPDF() {
     });
 
     let headerLinje2 = 'Oversigten viser både SPORT LIVE og eksterne modtagere.';
-if (visKunMineVagter) {
-    headerLinje2 = `Oversigten viser kun vagter for ${aktueltNavn}.`;
-} else if (kategoriFilter === 'sportlive') {
+    if (visKunMineVagter) {
+        headerLinje2 = `Oversigten viser kun vagter for ${aktueltNavn}.`;
+    } else if (kategoriFilter === 'sportlive') {
         headerLinje2 = 'Se detaljeret programoversigt på sport-live.dk/programoversigt.';
     } else if (kategoriFilter === 'fremtidige') {
         headerLinje2 = 'Oversigten viser kun fremtidige programmer.';
@@ -703,7 +703,7 @@ function opdaterFiltreUI() {
         }
     }
 
-// Styr synlighed og aktiv tilstand for "Mine vagter"-knappen (kun Admin og Læser)
+    // Styr synlighed og aktiv tilstand for "Mine vagter"-knappen (kun Admin og Læser)
     const mineVagterBtn = document.getElementById('btnMineVagter');
     if (mineVagterBtn) {
         if (brugerRolle !== "" && brugerRolle !== "Superadmin") {
@@ -716,7 +716,6 @@ function opdaterFiltreUI() {
             mineVagterBtn.style.display = 'none';
         }
     }
-
 }
 
 function handterFilterSkift() {
@@ -803,7 +802,77 @@ function opdaterTechLinks() {
     }
 }
 
-// --- MANGLENDE KOPIER/SÆT IND FUNKTIONER ER NU RETUR ---
+// --- HJÆLPEFUNKTIONER TIL DATO/TID OG END-2-END TESTS ---
+function normaliserDatoStr(rawDato) {
+    if (!rawDato) return '';
+    const s = String(rawDato).trim();
+    if (s === '' || s === '-') return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    const dmMatch = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);
+    if (dmMatch) {
+        return `${dmMatch[3]}-${dmMatch[2].padStart(2, '0')}-${dmMatch[1].padStart(2, '0')}`;
+    }
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) {
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    return '';
+}
+
+function normaliserKlokkeslaet(rawTid) {
+    if (!rawTid) return '';
+    const str = String(rawTid).trim();
+    if (str === '' || str === '-') return '';
+    if (str.includes('T')) {
+        const d = new Date(str);
+        if (!isNaN(d.getTime())) {
+            return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        }
+    }
+    const m = str.match(/^(\d{1,2})[:.](\d{2})/);
+    if (m) {
+        return String(m[1]).padStart(2, '0') + ':' + m[2];
+    }
+    return '';
+}
+
+function konverterUtcTilDanskDatoTid(utcDatoStr, utcTidStr) {
+    const normDato = normaliserDatoStr(utcDatoStr);
+    const normTid = normaliserKlokkeslaet(utcTidStr);
+    if (!normDato || !normTid) return null;
+
+    const [aar, maaned, dag] = normDato.split('-').map(Number);
+    const [timer, minutter] = normTid.split(':').map(Number);
+    const utcDate = new Date(Date.UTC(aar, maaned - 1, dag, timer, minutter, 0));
+    if (isNaN(utcDate.getTime())) return null;
+
+    const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Europe/Copenhagen',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+    }).formatToParts(utcDate);
+
+    const getPart = (type) => (parts.find(p => p.type === type) || {}).value || '';
+    const dkDato = `${getPart('year')}-${getPart('month')}-${getPart('day')}`;
+    let dkTime = getPart('hour');
+    if (dkTime === '24') dkTime = '00';
+    const dkTid = `${dkTime}:${getPart('minute')}`;
+
+    const dLocal = new Date(Number(getPart('year')), Number(getPart('month')) - 1, Number(getPart('day')));
+    const ugedage = ["Søndag", "Mandag", "Tirsdag", "Onsdag", "Torsdag", "Fredag", "Lørdag"];
+
+    return {
+        dato: dkDato,
+        tid: dkTid,
+        ugedag: ugedage[dLocal.getDay()]
+    };
+}
+
+// --- KOPIER/SÆT IND FUNKTIONER TIL TEKNISK INFO ---
 function kopierTechOpsaetning() {
     kopieretTechOpsaetning = {
         "Format": document.getElementById('TechFormat').value,
@@ -833,8 +902,12 @@ function kopierTechOpsaetning() {
         "A5": document.getElementById('TechA5').value,
         "A6": document.getElementById('TechA6').value,
         "E2E Test": document.getElementById('TechE2ETest').checked,
+        "E2E 1 dato": document.getElementById('TechE2EDato1').value,
         "UTC start": document.getElementById('TechUtcStart').value,
         "UTC slut": document.getElementById('TechUtcSlut').value,
+        "E2E 2 dato": document.getElementById('TechE2EDato2').value,
+        "UTC start 2": document.getElementById('TechUtcStart2').value,
+        "UTC slut 2": document.getElementById('TechUtcSlut2').value,
         "MCR telefon": document.getElementById('TechMcrTlf').value,
         "MCR e-mail": document.getElementById('TechMcrEmail').value,
         "MCR titel": document.getElementById('TechMcrTitel').value,
@@ -899,8 +972,12 @@ function saetIndTechOpsaetning() {
     document.getElementById('TechA6').value = kopieretTechOpsaetning["A6"];
     
     document.getElementById('TechE2ETest').checked = kopieretTechOpsaetning["E2E Test"];
-    document.getElementById('TechUtcStart').value = kopieretTechOpsaetning["UTC start"];
-    document.getElementById('TechUtcSlut').value = kopieretTechOpsaetning["UTC slut"];
+    document.getElementById('TechE2EDato1').value = kopieretTechOpsaetning["E2E 1 dato"] || '';
+    document.getElementById('TechUtcStart').value = kopieretTechOpsaetning["UTC start"] || '';
+    document.getElementById('TechUtcSlut').value = kopieretTechOpsaetning["UTC slut"] || '';
+    document.getElementById('TechE2EDato2').value = kopieretTechOpsaetning["E2E 2 dato"] || '';
+    document.getElementById('TechUtcStart2').value = kopieretTechOpsaetning["UTC start 2"] || '';
+    document.getElementById('TechUtcSlut2').value = kopieretTechOpsaetning["UTC slut 2"] || '';
     
     document.getElementById('TechMcrTlf').value = kopieretTechOpsaetning["MCR telefon"];
     document.getElementById('TechMcrEmail').value = kopieretTechOpsaetning["MCR e-mail"];
@@ -938,7 +1015,9 @@ async function rydTechOpsaetning() {
         'TechSrtListenerIP', 'TechSrtListenerPort', 'TechSrtListenerPass', 'TechSrtListenerStreamID', 
         'TechBrtListenerIP', 'TechBrtListenerPort', 'TechBrtListenerPass', 'TechBrtListenerStreamID',
         'TechA1', 'TechA2', 'TechA3', 'TechA4', 'TechA5', 'TechA6',
-        'TechUtcStart', 'TechUtcSlut', 'TechMcrTitel', 'TechMcrTlf', 'TechMcrEmail',
+        'TechE2EDato1', 'TechUtcStart', 'TechUtcSlut',
+        'TechE2EDato2', 'TechUtcStart2', 'TechUtcSlut2',
+        'TechMcrTitel', 'TechMcrTlf', 'TechMcrEmail',
         'TechKontakt1Titel', 'TechKontakt1Tlf', 'TechKontakt1Email',
         'TechKontakt2Titel', 'TechKontakt2Tlf', 'TechKontakt2Email', 'TechYderligere'
     ];
@@ -1033,7 +1112,7 @@ async function loadProgrammer(silent = false) {
         // -----------------------------------------------------------------
         // Her kalder vi MCR-vagterne og fodrer dem direkte til din nye popup
         // -----------------------------------------------------------------
-kendteBrugereGlobal = jsonData.brugereNavne || [];
+        kendteBrugereGlobal = jsonData.brugereNavne || [];
         aftalteVagterGlobal = jsonData.aftalteVagter || {};
         sendteVagtplanerGlobal = jsonData.sendteVagtplaner || [];        
         renderMcrVagter(jsonData.mcrVagter);
@@ -1174,7 +1253,101 @@ function opdaterVisning() {
         countEl.innerHTML = `Viser <b>${aktuelleProgrammerVist.length}</b> programmer`;
     }
     
-    tegnTabel(aktuelleProgrammerVist);
+    // Opbyg virtuelle rækker for tilknyttede End-2-end tests (uden at påvirke programtæller eller PDF-eksport)
+    const e2eRaekker = [];
+    const obFilterListe = ["MINITECH", "NOWTEK OB1", "NOWTEK OB2", "OB 7", "OB 9", "OB 7+9", "SAM OB", "OB"];
+
+    if (!visKunMineVagter && kategoriFilter !== 'tbc' && kategoriFilter !== 'bemanding') {
+        alleProgrammerGlobal.forEach(program => {
+            const kanalNavn = String(program["Kanal"] || '');
+            const unitNavn = String(program["Unit"] || '');
+
+            if (kategoriFilter === 'sportlive' && kanalNavn !== 'SPORT LIVE' && kanalNavn !== 'Optagelse') return;
+            if (kategoriFilter === 'ekstern' && (kanalNavn === 'SPORT LIVE' || kanalNavn === 'Optagelse')) return;
+            if (kategoriFilter === 'ob' && !obFilterListe.includes(unitNavn.toUpperCase())) return;
+
+            const start1 = normaliserKlokkeslaet(program["UTC start"]);
+            const slut1 = normaliserKlokkeslaet(program["UTC slut"]);
+            const dato1 = normaliserDatoStr(program["E2E 1 dato"]) || (start1 ? (program["NormDato"] || '') : '');
+
+            const start2 = normaliserKlokkeslaet(program["UTC start 2"]);
+            const slut2 = normaliserKlokkeslaet(program["UTC slut 2"]);
+            const dato2 = normaliserDatoStr(program["E2E 2 dato"]);
+
+            [
+                { dato: dato1, utcStart: start1, utcSlut: slut1 },
+                { dato: dato2, utcStart: start2, utcSlut: slut2 }
+            ].forEach(test => {
+                if (!test.dato || !test.utcStart) return;
+
+                const dkStart = konverterUtcTilDanskDatoTid(test.dato, test.utcStart);
+                if (!dkStart) return;
+
+                if (visKunIdag) {
+                    if (dkStart.dato !== idagsDatoStr) return;
+                } else {
+                    const parts = dkStart.dato.split('-');
+                    const eAar = parseInt(parts[0], 10);
+                    const eMaaned = parseInt(parts[1], 10) - 1;
+                    if (eAar !== valgtAar) return;
+                    if (valgtMaaned !== -1 && eMaaned !== valgtMaaned) return;
+                }
+
+                if (kategoriFilter === 'fremtidige' && dkStart.dato < idagsDatoStr) return;
+
+                let dkTidsrum = `Kl. ${dkStart.tid.replace(':', '.')}`;
+                let utcTidsrum = `${test.utcStart} UTC`;
+                if (test.utcSlut) {
+                    const dkSlut = konverterUtcTilDanskDatoTid(test.dato, test.utcSlut);
+                    if (dkSlut) dkTidsrum += ` - ${dkSlut.tid.replace(':', '.')}`;
+                    utcTidsrum = `${test.utcStart} - ${test.utcSlut} UTC`;
+                }
+                const tooltip = `End-2-end test: ${dkTidsrum} dansk tid (${utcTidsrum})`;
+
+                if (searchTerm !== '') {
+                    const sogeTekst = [
+                        program["Sportsgren"] || '',
+                        program["Programtitel"] || '',
+                        program["Kanal"] || '',
+                        program["Lokation"] || '',
+                        'end-2-end test',
+                        dkStart.dato,
+                        dkStart.tid
+                    ].join(' ').toLowerCase();
+                    if (!sogeTekst.includes(searchTerm)) return;
+                }
+
+                e2eRaekker.push({
+                    _erE2ETest: true,
+                    _parentRowId: program.RowId,
+                    _e2eTooltip: tooltip,
+                    "NormDato": dkStart.dato,
+                    "Ugedag": dkStart.ugedag,
+                    "Tid": dkStart.tid,
+                    "TX": "",
+                    "Kanal": "End-2-end test",
+                    "Sportsgren": program["Sportsgren"] || "",
+                    "Programtitel": program["Programtitel"] || "",
+                    "TBC": "",
+                    "Kommentator": "",
+                    "Unit": ""
+                });
+            });
+        });
+    }
+
+    const raekkerTilTabel = [...aktuelleProgrammerVist, ...e2eRaekker].sort((a, b) => {
+        const datoA = a["NormDato"] || "";
+        const datoB = b["NormDato"] || "";
+        if (datoA !== datoB) return datoA.localeCompare(datoB);
+        const tidA = normaliserKlokkeslaet(a["Tid"]) || "23:59";
+        const tidB = normaliserKlokkeslaet(b["Tid"]) || "23:59";
+        if (tidA !== tidB) return tidA.localeCompare(tidB);
+        if (Boolean(a._erE2ETest) !== Boolean(b._erE2ETest)) return a._erE2ETest ? -1 : 1;
+        return 0;
+    });
+
+    tegnTabel(raekkerTilTabel);
 }
 
 function toggleDetails(btn) {
@@ -1263,7 +1436,9 @@ function hentTechFormularState() {
         'TechSrtListenerIP', 'TechSrtListenerPort', 'TechSrtListenerPass', 'TechSrtListenerStreamID', 
         'TechBrtListenerIP', 'TechBrtListenerPort', 'TechBrtListenerPass', 'TechBrtListenerStreamID',
         'TechA1', 'TechA2', 'TechA3', 'TechA4', 'TechA5', 'TechA6',
-        'TechUtcStart', 'TechUtcSlut', 'TechMcrTitel', 'TechMcrTlf', 'TechMcrEmail',
+        'TechE2EDato1', 'TechUtcStart', 'TechUtcSlut',
+        'TechE2EDato2', 'TechUtcStart2', 'TechUtcSlut2',
+        'TechMcrTitel', 'TechMcrTlf', 'TechMcrEmail',
         'TechKontakt1Titel', 'TechKontakt1Tlf', 'TechKontakt1Email',
         'TechKontakt2Titel', 'TechKontakt2Tlf', 'TechKontakt2Email', 'TechYderligere'
     ];
@@ -1304,31 +1479,44 @@ function toggleTechListeners() {
 function calcE2ETime() {
     const rowId = document.getElementById('TechRowId').value;
     const program = alleProgrammerGlobal.find(p => String(p.RowId) === String(rowId));
-    const datoStr = (program && program.NormDato) ? program.NormDato : new Date().toISOString().split('T')[0];
+    const fallbackDato = (program && program.NormDato) ? program.NormDato : new Date().toISOString().split('T')[0];
 
-    const tzTestDate = new Date(`${datoStr}T12:00:00Z`);
-    const formatter = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Copenhagen', timeZoneName: 'short' });
-    const tzPart = formatter.formatToParts(tzTestDate).find(p => p.type === 'timeZoneName');
-    const isSummertime = tzPart && (tzPart.value.includes('+2') || tzPart.value.includes('CEST') || tzPart.value.includes('GMT+2'));
-    const offset = isSummertime ? 2 : 1;
-    const tzNavn = isSummertime ? "CEST" : "CET";
+    const flagSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 28" width="16" height="12" style="vertical-align: middle; margin-right: 5px; border-radius: 2px; box-shadow: 0 0 1px rgba(0,0,0,0.4); position: relative; top: -2px;"><rect width="37" height="28" fill="#c8102e"/><rect x="12" y="0" width="4" height="28" fill="#fff"/><rect x="0" y="12" width="37" height="4" fill="#fff"/></svg>`;
 
-    ['Start', 'Slut'].forEach(type => {
-        const utcVal = document.getElementById(`TechUtc${type}`).value;
-        const cetDiv = document.getElementById(`TechCet${type}`);
-        
-        if (!utcVal) {
-            cetDiv.innerHTML = "";
-            return;
+    const testLinjer = [
+        { datoId: 'TechE2EDato1', startId: 'TechUtcStart', slutId: 'TechUtcSlut', cetStartId: 'TechCetStart', cetSlutId: 'TechCetSlut' },
+        { datoId: 'TechE2EDato2', startId: 'TechUtcStart2', slutId: 'TechUtcSlut2', cetStartId: 'TechCetStart2', cetSlutId: 'TechCetSlut2' }
+    ];
+
+    testLinjer.forEach(linje => {
+        const raaDato = document.getElementById(linje.datoId)?.value || fallbackDato;
+        let tzTestDate = new Date(`${raaDato}T12:00:00Z`);
+        if (isNaN(tzTestDate.getTime())) {
+            tzTestDate = new Date(`${fallbackDato}T12:00:00Z`);
         }
-        
-        let [t, m] = utcVal.split(':').map(Number);
-        t = t + offset;
-        if (t >= 24) t -= 24;
-        
-        const flagSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 28" width="16" height="12" style="vertical-align: middle; margin-right: 5px; border-radius: 2px; box-shadow: 0 0 1px rgba(0,0,0,0.4); position: relative; top: -2px;"><rect width="37" height="28" fill="#c8102e"/><rect x="12" y="0" width="4" height="28" fill="#fff"/><rect x="0" y="12" width="37" height="4" fill="#fff"/></svg>`;
-        
-        cetDiv.innerHTML = `${flagSvg} ${tzNavn} ${type.toLowerCase()}: ${String(t).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        const formatter = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Copenhagen', timeZoneName: 'short' });
+        const tzPart = formatter.formatToParts(tzTestDate).find(p => p.type === 'timeZoneName');
+        const isSummertime = tzPart && (tzPart.value.includes('+2') || tzPart.value.includes('CEST') || tzPart.value.includes('GMT+2'));
+        const offset = isSummertime ? 2 : 1;
+        const tzNavn = isSummertime ? "CEST" : "CET";
+
+        [
+            { inputId: linje.startId, outputId: linje.cetStartId, label: 'start' },
+            { inputId: linje.slutId, outputId: linje.cetSlutId, label: 'slut' }
+        ].forEach(felt => {
+            const utcVal = document.getElementById(felt.inputId)?.value || '';
+            const cetDiv = document.getElementById(felt.outputId);
+            if (!cetDiv) return;
+
+            if (!utcVal) {
+                cetDiv.innerHTML = "";
+                return;
+            }
+
+            let [t, m] = utcVal.split(':').map(Number);
+            t = (t + offset) % 24;
+            cetDiv.innerHTML = `${flagSvg} ${tzNavn} ${felt.label}: ${String(t).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        });
     });
 }
 
@@ -1376,10 +1564,24 @@ async function aabenTechModal(event, rowId) {
         document.getElementById('TechA'+i).value = program["A"+i] || '';
     }
     
-    document.getElementById('TechUtcStart').value = program["UTC start"] || '';
-    document.getElementById('TechUtcSlut').value = program["UTC slut"] || '';
-    
-    document.getElementById('TechE2ETest').checked = (program["UTC start"] || program["UTC slut"]) ? true : false;
+    const e2eStart1 = normaliserKlokkeslaet(program["UTC start"]);
+    const e2eSlut1 = normaliserKlokkeslaet(program["UTC slut"]);
+    const e2eDato1 = normaliserDatoStr(program["E2E 1 dato"]) || ((e2eStart1 || e2eSlut1) ? (program["NormDato"] || '') : '');
+
+    const e2eStart2 = normaliserKlokkeslaet(program["UTC start 2"]);
+    const e2eSlut2 = normaliserKlokkeslaet(program["UTC slut 2"]);
+    const e2eDato2 = normaliserDatoStr(program["E2E 2 dato"]);
+
+    document.getElementById('TechE2EDato1').value = e2eDato1;
+    document.getElementById('TechUtcStart').value = e2eStart1;
+    document.getElementById('TechUtcSlut').value = e2eSlut1;
+
+    document.getElementById('TechE2EDato2').value = e2eDato2;
+    document.getElementById('TechUtcStart2').value = e2eStart2;
+    document.getElementById('TechUtcSlut2').value = e2eSlut2;
+
+    const harE2EData = Boolean(e2eDato1 || e2eStart1 || e2eSlut1 || e2eDato2 || e2eStart2 || e2eSlut2);
+    document.getElementById('TechE2ETest').checked = harE2EData;
     
     toggleTechListeners(); 
     calcE2ETime(); 
@@ -1401,7 +1603,7 @@ async function aabenTechModal(event, rowId) {
     
     techFormInitialState = hentTechFormularState();
 
-    const hasData = (program["MAIN SRT IP"] || program["Format"] || program["UTC start"] || program["MCR telefon"]);
+    const hasData = (program["MAIN SRT IP"] || program["Format"] || harE2EData || program["MCR telefon"]);
     const submitBtn = document.getElementById('btnTechSubmit');
     submitBtn.textContent = hasData ? "Opdater teknisk info" : "Gem teknisk info";
 
@@ -1437,6 +1639,25 @@ async function gemTechInfo() {
     const rowId = document.getElementById('TechRowId').value;
     if (!rowId) return;
 
+    const e2eAktiv = document.getElementById('TechE2ETest').checked;
+    const e2eDato1 = document.getElementById('TechE2EDato1').value;
+    const e2eStart1 = document.getElementById('TechUtcStart').value;
+    const e2eSlut1 = document.getElementById('TechUtcSlut').value;
+    const e2eDato2 = document.getElementById('TechE2EDato2').value;
+    const e2eStart2 = document.getElementById('TechUtcStart2').value;
+    const e2eSlut2 = document.getElementById('TechUtcSlut2').value;
+
+    if (e2eAktiv) {
+        if ((e2eDato1 || e2eStart1 || e2eSlut1) && (!e2eDato1 || !e2eStart1)) {
+            await visCustomDialog("Udfyld venligst både dato og UTC/GMT start på den første End-2-End test (eller ryd felterne).", "alert");
+            return;
+        }
+        if ((e2eDato2 || e2eStart2 || e2eSlut2) && (!e2eDato2 || !e2eStart2)) {
+            await visCustomDialog("Udfyld venligst både dato og UTC/GMT start på den anden End-2-End test (eller ryd felterne).", "alert");
+            return;
+        }
+    }
+
     const submitBtn = document.getElementById('btnTechSubmit');
     const originalText = submitBtn.textContent;
     submitBtn.textContent = "Gemmer...";
@@ -1471,8 +1692,12 @@ async function gemTechInfo() {
         "A4": document.getElementById('TechA4').value,
         "A5": document.getElementById('TechA5').value,
         "A6": document.getElementById('TechA6').value,
-        "UTC start": document.getElementById('TechE2ETest').checked ? document.getElementById('TechUtcStart').value : "",
-        "UTC slut": document.getElementById('TechE2ETest').checked ? document.getElementById('TechUtcSlut').value : "",
+        "E2E 1 dato": e2eAktiv ? e2eDato1 : "",
+        "UTC start": e2eAktiv ? e2eStart1 : "",
+        "UTC slut": e2eAktiv ? e2eSlut1 : "",
+        "E2E 2 dato": e2eAktiv ? e2eDato2 : "",
+        "UTC start 2": e2eAktiv ? e2eStart2 : "",
+        "UTC slut 2": e2eAktiv ? e2eSlut2 : "",
         "MCR titel": document.getElementById('TechMcrTitel').value,
         "MCR telefon": document.getElementById('TechMcrTlf').value,
         "MCR e-mail": document.getElementById('TechMcrEmail').value,
@@ -1550,7 +1775,7 @@ async function opretNytProgram() {
     const notifCheck = document.getElementById('SendNotifNyt');
     if (notifCheck) notifCheck.checked = true; 
 
-formInitialState = hentFormularState();
+    formInitialState = hentFormularState();
     pendingTechInfoForNewProgram = null;
     
     // Nulstil og sæt hukommelse for auto-sluttid
@@ -1773,6 +1998,7 @@ async function kopierProgram(rowId) {
     document.getElementById('Noter').value = program["Link / Noter"] || '';
     document.getElementById('TBC').checked = (program["TBC"] && String(program["TBC"]).toUpperCase() === 'X');
 
+    // End-2-end tests kopieres ikke med over på det nye program
     pendingTechInfoForNewProgram = {
         "MAIN SRT IP": program["MAIN SRT IP"] || "",
         "MAIN SRT Port": program["MAIN SRT Port"] || "",
@@ -1798,8 +2024,12 @@ async function kopierProgram(rowId) {
         "A4": program["A4"] || "",
         "A5": program["A5"] || "",
         "A6": program["A6"] || "",
-        "UTC start": program["UTC start"] || "",
-        "UTC slut": program["UTC slut"] || "",
+        "E2E 1 dato": "",
+        "UTC start": "",
+        "UTC slut": "",
+        "E2E 2 dato": "",
+        "UTC start 2": "",
+        "UTC slut 2": "",
         "MCR telefon": program["MCR telefon"] || "",
         "MCR e-mail": program["MCR e-mail"] || "",
         "MCR titel": program["MCR titel"] || "",
@@ -1919,9 +2149,10 @@ function tegnTabel(programmer) {
         p._overlapType = ''; // Kan være 'red' eller 'yellow'
     });
 
-    // Grupper programmer pr. dato, så vi kun sammenligner programmer på samme dag
+    // Grupper programmer pr. dato, så vi kun sammenligner programmer på samme dag (ignorer End-2-end tests)
     let byDate = {};
     programmer.forEach(p => {
+        if (p._erE2ETest) return;
         const dato = p["NormDato"];
         if (!dato) return;
         if (!byDate[dato]) byDate[dato] = [];
@@ -2137,6 +2368,37 @@ function tegnTabel(programmer) {
             tbody.appendChild(trSep);
         }
 
+        if (program._erE2ETest) {
+            const e2eTitleAttr = (program._e2eTooltip || '').replace(/"/g, '&quot;');
+            const kanalDisplayE2E = `<span class="kanal-badge" title="${e2eTitleAttr}" style="background-color: #0056b3; color: white; --mobile-color: #0056b3;"><span class="kanal-desktop">End-2-end test</span><span class="kanal-mobile" style="display:none;">End-2-end</span></span>`;
+            const handlingsKnapperE2E = `
+                <button class="toggle-btn" disabled>▼</button>
+                <button class="action-btn tech-btn" onclick="aabenTechModal(event, ${program._parentRowId})" title="Teknisk info"><svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle;"><path d="M4 10a7.31 7.31 0 0 0 10 10Z"></path><path d="m9 15-1.5-1.5"></path><path d="M17 13a6 6 0 0 0-6-6"></path><path d="M21 9a10 10 0 0 0-10-10"></path></svg></button>
+                <button class="action-btn rediger-btn" disabled>Rediger</button>
+                <button class="action-btn kopier-btn" disabled>Kopier</button>
+                <button class="action-btn slet-btn" disabled>✖</button>
+            `;
+
+            const trMainE2E = document.createElement('tr');
+            trMainE2E.className = 'main-row e2e-row';
+            trMainE2E.innerHTML = `
+                <td style="${datoCelleStyle}">${pDatoFormat}</td>
+                <td style="${ugedagCelleStyle}">${pUgedag}</td>
+                <td style="white-space: nowrap;"><b title="${e2eTitleAttr}" style="cursor: help;">${pTid}</b></td>
+                <td></td>
+                <td>${kanalDisplayE2E}</td>
+                <td><div class="mobile-sportsgren-wrapper">${program["Sportsgren"] || ''}</div></td>
+                <td><div class="prog-title-wrapper">${visProgramtitel}</div></td>
+                <td></td>
+                <td></td>
+                <td style="white-space: nowrap;">${handlingsKnapperE2E}</td>
+            `;
+
+            tbody.appendChild(trMainE2E);
+            table.appendChild(tbody);
+            return;
+        }
+
         let visUnitRen = String(program["Unit"] || '');
         
         let visUnitKolonne = visUnitRen;
@@ -2231,7 +2493,7 @@ function tegnTabel(programmer) {
             <td style="white-space: nowrap;">${handlingsKnapper}</td>
         `;
         
-const producerLabel = String(program["Unit"] || '').trim().toUpperCase() === 'EFP' ? 'Fotograf:' : 'Producer:';
+        const producerLabel = String(program["Unit"] || '').trim().toUpperCase() === 'EFP' ? 'Fotograf:' : 'Producer:';
 
         const trDetail = document.createElement('tr');
         trDetail.className = 'detail-row';
@@ -2365,7 +2627,7 @@ async function gemProgram() {
         }
     }
 
-// Tjek om indtastet TX afviger fra den aftalte optaktsvarighed (kun for SPORT LIVE og kun når TX er udfyldt)
+    // Tjek om indtastet TX afviger fra den aftalte optaktsvarighed (kun for SPORT LIVE og kun når TX er udfyldt)
     if (valgtTX && valgtTid) {
         const aftaltOptakt = hentAftaltOptaktMinutter(valgtKanal, valgtSportsgren, valgtUnit, valgtProgramtitel);
         if (aftaltOptakt !== null) {
@@ -2816,7 +3078,7 @@ async function downloadRapport() {
         return;
     }
 
-// Tilføj faste medarbejdere med 0 vagter i månedsrapporter samt igangværende og afsluttede årsrapporter
+    // Tilføj faste medarbejdere med 0 vagter i månedsrapporter samt igangværende og afsluttede årsrapporter
     if (!erAarsrapport || valgtAar <= aktueltAarNu) {
         aftaleMap.forEach((aftaleInfo, lower) => {
             if (!medarbejderMap.has(lower)) {
@@ -3076,7 +3338,7 @@ async function downloadRapport() {
                 ]
             };
         },
-footer: function(currentPage, pageCount) {
+        footer: function(currentPage, pageCount) {
             if (currentPage !== pageCount) return null;
             return {
                 text: genereretLinje,
@@ -3196,7 +3458,7 @@ async function sendMaanedsVagtplan() {
                 });
             }
         });
-});
+    });
 
     if (fundneNavneMap.size === 0) {
         await visCustomDialog(`Der er endnu ikke tilknyttet nogen kommentatorer/værter eller reportere til programmerne i ${maanedNavn} ${valgtAar}.`, "alert");
@@ -3462,7 +3724,7 @@ window.onload = function() {
         yearContainer.innerHTML += `<span class="year-option" id="year-${a}" onclick="filtrerAar(${a})">${a}</span>`;
     }
 
-// Aflæs evt. måned (periode) og søgeord (sog) direkte fra link i e-mail
+    // Aflæs evt. måned (periode) og søgeord (sog) direkte fra link i e-mail
     const urlParams = new URLSearchParams(window.location.search);
     const periodeParam = urlParams.get('periode');
     if (periodeParam && /^\d{4}-\d{2}$/.test(periodeParam)) {
@@ -3521,15 +3783,14 @@ window.onload = function() {
         }
     }, 600000);
     
-// Lyt efter ændringer til brug for auto-udregning af sluttid
-
+    // Lyt efter ændringer til brug for auto-udregning af sluttid
     document.getElementById('Sportsgren').addEventListener('input', autoUdfyldSluttid);
     document.getElementById('Sportsgren').addEventListener('change', autoUdfyldSluttid);
     document.getElementById('Programtitel').addEventListener('input', autoUdfyldSluttid);
     document.getElementById('Tid').addEventListener('input', autoUdfyldSluttid);
     document.getElementById('Unit').addEventListener('input', opdaterProducerLabel);
     document.getElementById('Unit').addEventListener('change', opdaterProducerLabel);
-   document.getElementById('Kanal').addEventListener('input', function() {
+    document.getElementById('Kanal').addEventListener('input', function() {
         if (this.value === 'Optagelse') {
             document.getElementById('group-Premieredato').style.display = 'flex';
             const txGroup = document.getElementById('group-TX');
