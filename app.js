@@ -1035,6 +1035,19 @@ async function rydTechOpsaetning() {
     calcE2ETime();
     opdaterTechLinks(); // Rydder også de genererede links i bunden
 }
+function rydE2ERaekke(nr) {
+    const felter = (nr === 1)
+        ? ['TechE2EDato1', 'TechUtcStart', 'TechUtcSlut']
+        : ['TechE2EDato2', 'TechUtcStart2', 'TechUtcSlut2'];
+
+    felter.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+
+    calcE2ETime();
+}
+
 // -----------------------------------------------------------
 
 async function loadProgrammer(silent = false) {
@@ -2370,7 +2383,7 @@ function tegnTabel(programmer) {
 
         if (program._erE2ETest) {
             const e2eTitleAttr = (program._e2eTooltip || '').replace(/"/g, '&quot;');
-            const kanalDisplayE2E = `<span class="kanal-badge" title="${e2eTitleAttr}" style="background-color: #0056b3; color: white; --mobile-color: #0056b3;"><span class="kanal-desktop">End-2-end test</span><span class="kanal-mobile" style="display:none;">End-2-end</span></span>`;
+            const kanalDisplayE2E = `<span class="kanal-badge" title="${e2eTitleAttr}" style="background-color: #1e88e5; color: white; --mobile-color: #1e88e5;"><span class="kanal-desktop">End-2-end test</span><span class="kanal-mobile" style="display:none;">End-2-end</span></span>`;
             const handlingsKnapperE2E = `
                 <button class="toggle-btn" disabled>▼</button>
                 <button class="action-btn tech-btn" onclick="aabenTechModal(event, ${program._parentRowId})" title="Teknisk info"><svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle;"><path d="M4 10a7.31 7.31 0 0 0 10 10Z"></path><path d="m9 15-1.5-1.5"></path><path d="M17 13a6 6 0 0 0-6-6"></path><path d="M21 9a10 10 0 0 0-10-10"></path></svg></button>
