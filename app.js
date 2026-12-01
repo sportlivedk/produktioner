@@ -2398,12 +2398,12 @@ function tegnTabel(programmer) {
                 <td style="${datoCelleStyle}">${pDatoFormat}</td>
                 <td style="${ugedagCelleStyle}">${pUgedag}</td>
                 <td style="white-space: nowrap;"><b title="${e2eTitleAttr}" style="cursor: help;">${pTid}</b></td>
-                <td></td>
+                <td><b>-</b></td>
                 <td>${kanalDisplayE2E}</td>
                 <td><div class="mobile-sportsgren-wrapper">${program["Sportsgren"] || ''}</div></td>
                 <td><div class="prog-title-wrapper">${visProgramtitel}</div></td>
-                <td></td>
-                <td></td>
+                <td>-</td>
+                <td>-</td>
                 <td style="white-space: nowrap;">${handlingsKnapperE2E}</td>
             `;
 
