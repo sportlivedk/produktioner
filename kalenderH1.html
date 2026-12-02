@@ -376,7 +376,7 @@
         <!-- TOP: Logo og overskrift -->
         <div class="nl-top">
             <img src="https://raw.githubusercontent.com/sportlivedk/produktioner/refs/heads/main/logo.png" alt="SPORT LIVE" class="nl-logo" id="sl-logo">
-            <div class="nl-header">Næste live-transmission</div>
+            <div id="nl-header" class="nl-header">Næste live-transmission</div>
         </div>
         
         <!-- MIDT: Nedtælling -->
@@ -411,43 +411,95 @@
     </div>
 
     <script>
-        const scriptURL = 'https://script.google.com/macros/s/AKfycbznTiMKZZDJhmuZpArHJLwZcN-Ic745YuXZitWrdDojG-L3KuW-VXy0mtJUPOE3xCR1/exec';
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbwDWxdFBq4WeKLBUZCXA5Ores39RPk4Miz0RXMy7SuvqNmxZMq-yv3-IhqcuPy8qFVG/exec';
         const container = document.getElementById('calendar-container');
         const monthNames = ['JANUAR', 'FEBRUAR', 'MARTS', 'APRIL', 'MAJ', 'JUNI', 'JULI', 'AUGUST', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DECEMBER'];
         
         let produktioner = [];
         let globalTick = 0; 
         
-// --- ROTATIONS-LOGIK ---
+        // --- ROTATIONS- OG END-2-END STYRING ---
         let isShowingCalendar = true;
-        
-        function switchViews() {
+        let rotationTimeoutId = null;
+        let fadeTimeoutId = null;
+
+        let currentCountdownMode = 'live'; // 'live' eller 'e2e'
+        let activeE2ETest = null;
+        let isLockedForE2E = false;
+        let e2eFreezeUntilMs = null;
+
+        // H1: Nedtælling vises KUN i juli-december (måned 6 eller mere)
+        function skalViseNedtaellingPaaSkaerm() {
+            return new Date().getMonth() >= 6;
+        }
+
+        function skiftTilNedtaellingVisuelt() {
             const cal = document.getElementById('calendar-container');
             const nl = document.getElementById('next-live-container');
-            
-            if (isShowingCalendar) {
-                cal.style.opacity = '0';
-                cal.style.pointerEvents = 'none';
-                
-                setTimeout(() => { 
-                    nl.style.opacity = '1'; 
-                    nl.style.pointerEvents = 'auto'; 
-                }, 800);
-                
-                isShowingCalendar = false;
-                setTimeout(switchViews, 20000); // Vises i 20 sekunder
-            } else {
-                nl.style.opacity = '0';
-                nl.style.pointerEvents = 'none';
-                
-                setTimeout(() => { 
-                    cal.style.opacity = '1'; 
-                    cal.style.pointerEvents = 'auto'; 
-                }, 800);
-                
-                isShowingCalendar = true;
-                setTimeout(switchViews, 300000); // Vises i 5 minutter
+            if (fadeTimeoutId) { clearTimeout(fadeTimeoutId); fadeTimeoutId = null; }
+
+            cal.style.opacity = '0';
+            cal.style.pointerEvents = 'none';
+
+            fadeTimeoutId = setTimeout(() => {
+                nl.style.opacity = '1';
+                nl.style.pointerEvents = 'auto';
+            }, 800);
+
+            isShowingCalendar = false;
+        }
+
+        function skiftTilKalenderVisuelt(onFadeOutDone) {
+            const cal = document.getElementById('calendar-container');
+            const nl = document.getElementById('next-live-container');
+            if (fadeTimeoutId) { clearTimeout(fadeTimeoutId); fadeTimeoutId = null; }
+
+            nl.style.opacity = '0';
+            nl.style.pointerEvents = 'none';
+
+            fadeTimeoutId = setTimeout(() => {
+                cal.style.opacity = '1';
+                cal.style.pointerEvents = 'auto';
+                if (typeof onFadeOutDone === 'function') {
+                    onFadeOutDone();
+                }
+            }, 800);
+
+            isShowingCalendar = true;
+        }
+
+        function visNedtaellingSkaerm() {
+            if (rotationTimeoutId) { clearTimeout(rotationTimeoutId); rotationTimeoutId = null; }
+
+            if (!skalViseNedtaellingPaaSkaerm()) {
+                if (!isShowingCalendar) {
+                    skiftTilKalenderVisuelt();
+                }
+                rotationTimeoutId = setTimeout(visNedtaellingSkaerm, 300000);
+                return;
             }
+
+            opdaterNedtaellingsMaal();
+            tickCountdown();
+
+            // Hvis vi allerede er låst i de sidste 2 minutter før en End-2-end test, styrer tickCountdown resten
+            if (isLockedForE2E) return;
+
+            skiftTilNedtaellingVisuelt();
+            rotationTimeoutId = setTimeout(visKalenderSkaerm, 20000); // Vises i 20 sekunder
+        }
+
+        function visKalenderSkaerm() {
+            if (rotationTimeoutId) { clearTimeout(rotationTimeoutId); rotationTimeoutId = null; }
+
+            skiftTilKalenderVisuelt(() => {
+                if (!isLockedForE2E) {
+                    activeE2ETest = null;
+                    opdaterNedtaellingsMaal();
+                }
+            });
+
+            rotationTimeoutId = setTimeout(visNedtaellingSkaerm, 300000); // Kalender vises i 5 minutter
         }
         
         // --- SKUDSIKKER DATO- OG TIDS-LOGIK ---
@@ -458,6 +510,101 @@
             if (!tStr) return null;
             let m = String(tStr).match(/(\d{1,2})\s*[:.]+\s*(\d{2})/);
             return m ? { h: parseInt(m[1], 10), m: parseInt(m[2], 10) } : null;
+        }
+
+        function normaliserDatoTilYMD(datoRaw) {
+            if (!datoRaw) return "";
+            const s = String(datoRaw).trim();
+            if (s === "" || s === "-") return "";
+            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+            const dmMatch = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/);
+            if (dmMatch) {
+                return `${dmMatch[3]}-${String(dmMatch[2]).padStart(2, '0')}-${String(dmMatch[1]).padStart(2, '0')}`;
+            }
+            const d = new Date(s);
+            if (!isNaN(d.getTime())) {
+                return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, '0') + "-" + String(d.getDate()).padStart(2, '0');
+            }
+            return "";
+        }
+
+        function hentDanskDatoYMD(dateObj) {
+            const parts = new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Europe/Copenhagen',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).formatToParts(dateObj);
+            const getPart = (type) => (parts.find(p => p.type === type) || {}).value || '';
+            return `${getPart('year')}-${getPart('month')}-${getPart('day')}`;
+        }
+
+        function parseUtcDatoTidTilDateObj(utcDatoRaw, utcTidRaw) {
+            const normDato = normaliserDatoTilYMD(utcDatoRaw);
+            if (!normDato || !utcTidRaw) return null;
+
+            const tidStr = String(utcTidRaw).trim();
+            if (tidStr === "" || tidStr === "-") return null;
+
+            let timer = null;
+            let minutter = null;
+
+            if (tidStr.includes('T')) {
+                const d = new Date(tidStr);
+                if (!isNaN(d.getTime())) {
+                    timer = d.getHours();
+                    minutter = d.getMinutes();
+                }
+            } else {
+                const tMatch = extractTimeFromStr(tidStr);
+                if (tMatch) {
+                    timer = tMatch.h;
+                    minutter = tMatch.m;
+                }
+            }
+
+            if (timer === null || minutter === null) return null;
+
+            const [aar, maaned, dag] = normDato.split('-').map(Number);
+            const utcDate = new Date(Date.UTC(aar, maaned - 1, dag, timer, minutter, 0));
+            return isNaN(utcDate.getTime()) ? null : utcDate;
+        }
+
+        // Finder næste End-2-end test i dag (dansk tid), som starter inden for 30 minutter
+        function findUpcomingE2ETest(now) {
+            const idagDkStr = hentDanskDatoYMD(now);
+            const kandidater = [];
+
+            produktioner.forEach(p => {
+                const fallbackDato1 = normaliserDatoTilYMD(p["Dato"]);
+                const dato1 = normaliserDatoTilYMD(p["E2E 1 dato"]) || (p["UTC start"] ? fallbackDato1 : "");
+                const dato2 = normaliserDatoTilYMD(p["E2E 2 dato"]);
+
+                const slots = [
+                    { dato: dato1, utcStart: p["UTC start"] },
+                    { dato: dato2, utcStart: p["UTC start 2"] }
+                ];
+
+                slots.forEach(slot => {
+                    if (!slot.dato || !slot.utcStart) return;
+                    const startDateObj = parseUtcDatoTidTilDateObj(slot.dato, slot.utcStart);
+                    if (!startDateObj) return;
+
+                    // Tjek at testen ligger på dags dato i dansk tid (CET/CEST) og starter inden for 30 min.
+                    const testDkDatoStr = hentDanskDatoYMD(startDateObj);
+                    const diffMs = startDateObj.getTime() - now.getTime();
+
+                    if (testDkDatoStr === idagDkStr && diffMs > 0 && diffMs <= 30 * 60 * 1000) {
+                        kandidater.push({
+                            program: p,
+                            dateObj: startDateObj
+                        });
+                    }
+                });
+            });
+
+            kandidater.sort((a, b) => a.dateObj - b.dateObj);
+            return kandidater.length > 0 ? kandidater[0] : null;
         }
 
         function parseDateTimeForCountdown(datoRaw, txRaw, rxRaw, tidRaw) {
@@ -540,7 +687,67 @@
             };
         }
 
-function findNextLiveProgram() {
+        function opdaterBundTekster(programObj) {
+            let vasket = vaskTekstSplit(programObj.Sportsgren, programObj.Programtitel);
+            const sportEl = document.getElementById('nl-sport');
+            if (vasket.visSport) {
+                sportEl.textContent = vasket.sport.toUpperCase();
+                sportEl.style.display = 'block';
+            } else {
+                sportEl.style.display = 'none';
+            }
+
+            const titleEl = document.getElementById('nl-title');
+            titleEl.textContent = vasket.titel.toUpperCase();
+
+            const locEl = document.getElementById('nl-location');
+            let lokationTxt = programObj.Lokation ? String(programObj.Lokation).trim() : "";
+            if (lokationTxt !== "" && lokationTxt !== "-") {
+                locEl.textContent = lokationTxt.toUpperCase();
+                locEl.style.display = 'block';
+            } else {
+                locEl.style.display = 'none';
+            }
+            
+            const compStyle = window.getComputedStyle(titleEl);
+            let lHeight = parseFloat(compStyle.lineHeight);
+            
+            if (isNaN(lHeight)) {
+                lHeight = parseFloat(compStyle.fontSize) * 1.15;
+            }
+            
+            if (titleEl.offsetHeight > lHeight * 1.5) {
+                locEl.style.display = 'none';
+            }
+        }
+
+        function sikrNedtaellingsBokse(cdDisplay) {
+            if (cdDisplay.querySelector('.sender-nu') || !document.getElementById('cd-days')) {
+                cdDisplay.innerHTML = `
+                    <div class="cd-box">
+                        <div class="cd-num" id="cd-days">00</div>
+                        <div class="cd-label" id="cd-days-label">DAGE</div>
+                    </div>
+                    <div class="cd-colon">:</div>
+                    <div class="cd-box">
+                        <div class="cd-num" id="cd-hours">00</div>
+                        <div class="cd-label" id="cd-hours-label">TIMER</div>
+                    </div>
+                    <div class="cd-colon">:</div>
+                    <div class="cd-box">
+                        <div class="cd-num" id="cd-minutes">00</div>
+                        <div class="cd-label">MIN</div>
+                    </div>
+                    <div class="cd-colon">:</div>
+                    <div class="cd-box">
+                        <div class="cd-num" id="cd-seconds">00</div>
+                        <div class="cd-label">SEK</div>
+                    </div>
+                `;
+            }
+        }
+
+        function findNextLiveProgram() {
             let now = new Date();
             let futureLive = [];
 
@@ -588,43 +795,13 @@ function findNextLiveProgram() {
                 break; 
             }
 
+            document.getElementById('nl-header').textContent = "Næste live-transmission";
+
             if (futureLive.length > 0) {
                 let next = futureLive[0];
                 nextProgramDateObj = next.dateObj;
                 nextProgramEndDateObj = next.endDateObj;
-                
-                let vasket = vaskTekstSplit(next.program.Sportsgren, next.program.Programtitel);
-                const sportEl = document.getElementById('nl-sport');
-                if (vasket.visSport) {
-                    sportEl.textContent = vasket.sport.toUpperCase();
-                    sportEl.style.display = 'block';
-                } else {
-                    sportEl.style.display = 'none';
-                }
-
-                document.getElementById('nl-title').textContent = vasket.titel.toUpperCase();
-
-                const locEl = document.getElementById('nl-location');
-                let lokationTxt = next.program.Lokation ? String(next.program.Lokation).trim() : "";
-                if (lokationTxt !== "" && lokationTxt !== "-") {
-                    locEl.textContent = lokationTxt.toUpperCase();
-                    locEl.style.display = 'block';
-                } else {
-                    locEl.style.display = 'none';
-                }
-                
-                const titleEl = document.getElementById('nl-title');
-                const compStyle = window.getComputedStyle(titleEl);
-                let lHeight = parseFloat(compStyle.lineHeight);
-                
-                if (isNaN(lHeight)) {
-                    lHeight = parseFloat(compStyle.fontSize) * 1.15;
-                }
-                
-                if (titleEl.offsetHeight > lHeight * 1.5) {
-                    locEl.style.display = 'none';
-                }
-                
+                opdaterBundTekster(next.program);
             } else {
                 nextProgramDateObj = null;
                 nextProgramEndDateObj = null;
@@ -634,14 +811,109 @@ function findNextLiveProgram() {
             }
         }
 
+        function opdaterNedtaellingsMaal() {
+            // Rør ikke visningen, hvis vi netop holder 00:00:00:00 frosset ved E2E-start
+            if (e2eFreezeUntilMs !== null) return;
+
+            const now = new Date();
+            const upcomingE2E = findUpcomingE2ETest(now);
+
+            if (upcomingE2E) {
+                currentCountdownMode = 'e2e';
+                activeE2ETest = upcomingE2E;
+                document.getElementById('nl-header').textContent = "End-2-end test begynder om";
+                opdaterBundTekster(upcomingE2E.program);
+            } else {
+                currentCountdownMode = 'live';
+                activeE2ETest = null;
+                findNextLiveProgram();
+            }
+        }
+
         function tickCountdown() {
-            let cdDisplay = document.getElementById('countdown-display');
+            const cdDisplay = document.getElementById('countdown-display');
+            const now = new Date();
+
+            // Hvis denne skærm viser det aktuelle halvår, skal den altid kun vise kalenderen
+            if (!skalViseNedtaellingPaaSkaerm()) {
+                if (isLockedForE2E || !isShowingCalendar) {
+                    isLockedForE2E = false;
+                    e2eFreezeUntilMs = null;
+                    activeE2ETest = null;
+                    skiftTilKalenderVisuelt();
+                }
+                return;
+            }
+
+            // Tjek om en End-2-end test er nået ind i de sidste 2 minutter før start
+            if (e2eFreezeUntilMs === null) {
+                const upcomingE2E = findUpcomingE2ETest(now);
+                if (upcomingE2E) {
+                    const diffToE2E = upcomingE2E.dateObj.getTime() - now.getTime();
+                    if (diffToE2E > 0 && diffToE2E <= 2 * 60 * 1000) {
+                        const skiftedeTest = (!activeE2ETest || activeE2ETest.dateObj.getTime() !== upcomingE2E.dateObj.getTime());
+                        if (!isLockedForE2E || currentCountdownMode !== 'e2e' || skiftedeTest) {
+                            isLockedForE2E = true;
+                            if (rotationTimeoutId) { clearTimeout(rotationTimeoutId); rotationTimeoutId = null; }
+                            currentCountdownMode = 'e2e';
+                            activeE2ETest = upcomingE2E;
+                            document.getElementById('nl-header').textContent = "End-2-end test begynder om";
+                            opdaterBundTekster(upcomingE2E.program);
+                        }
+                        if (isShowingCalendar) {
+                            skiftTilNedtaellingVisuelt();
+                        }
+                    }
+                }
+            }
+
+            // --- VISNING: END-2-END TEST ---
+            if (currentCountdownMode === 'e2e' && activeE2ETest) {
+                cdDisplay.style.display = 'flex';
+                sikrNedtaellingsBokse(cdDisplay);
+
+                let diffE2E = activeE2ETest.dateObj.getTime() - now.getTime();
+
+                if (diffE2E <= 0) {
+                    // Frys tallene på 00:00:00:00 indtil skærmen skifter tilbage til kalenderen
+                    document.getElementById('cd-days').textContent = '00';
+                    document.getElementById('cd-hours').textContent = '00';
+                    document.getElementById('cd-minutes').textContent = '00';
+                    document.getElementById('cd-seconds').textContent = '00';
+                    document.getElementById('cd-days-label').textContent = 'DAGE';
+                    document.getElementById('cd-hours-label').textContent = 'TIMER';
+
+                    if (isLockedForE2E) {
+                        if (e2eFreezeUntilMs === null) {
+                            e2eFreezeUntilMs = now.getTime() + 5000; // Frys 00:00 i 5 sekunder før skift til kalender
+                        } else if (now.getTime() >= e2eFreezeUntilMs) {
+                            isLockedForE2E = false;
+                            e2eFreezeUntilMs = null;
+                            visKalenderSkaerm();
+                        }
+                    }
+                    return;
+                }
+
+                let d = Math.floor(diffE2E / (1000 * 60 * 60 * 24));
+                let h = Math.floor((diffE2E / (1000 * 60 * 60)) % 24);
+                let m = Math.floor((diffE2E / 1000 / 60) % 60);
+                let s = Math.floor((diffE2E / 1000) % 60);
+
+                document.getElementById('cd-days').textContent = String(d).padStart(2, '0');
+                document.getElementById('cd-hours').textContent = String(h).padStart(2, '0');
+                document.getElementById('cd-minutes').textContent = String(m).padStart(2, '0');
+                document.getElementById('cd-seconds').textContent = String(s).padStart(2, '0');
+                document.getElementById('cd-days-label').textContent = (d === 1) ? "DAG" : "DAGE";
+                document.getElementById('cd-hours-label').textContent = (h === 1) ? "TIME" : "TIMER";
+                return;
+            }
+
+            // --- VISNING: NÆSTE LIVE-TRANSMISSION (UÆNDRET LOGIK) ---
             if (!nextProgramDateObj) {
                 cdDisplay.style.display = 'none';
                 return;
             }
-            
-            let now = new Date();
             
             // Tjekker om SENDER NU perioden (sluttidspunktet) er overskredet
             if (nextProgramEndDateObj && now > nextProgramEndDateObj) {
@@ -661,31 +933,7 @@ function findNextLiveProgram() {
             }
             
             cdDisplay.style.display = 'flex';
-
-            // Gendan selve uret, hvis forrige visning var SENDER NU
-            if (cdDisplay.querySelector('.sender-nu')) {
-                cdDisplay.innerHTML = `
-                    <div class="cd-box">
-                        <div class="cd-num" id="cd-days">00</div>
-                        <div class="cd-label" id="cd-days-label">DAGE</div>
-                    </div>
-                    <div class="cd-colon">:</div>
-                    <div class="cd-box">
-                        <div class="cd-num" id="cd-hours">00</div>
-                        <div class="cd-label" id="cd-hours-label">TIMER</div>
-                    </div>
-                    <div class="cd-colon">:</div>
-                    <div class="cd-box">
-                        <div class="cd-num" id="cd-minutes">00</div>
-                        <div class="cd-label">MIN</div>
-                    </div>
-                    <div class="cd-colon">:</div>
-                    <div class="cd-box">
-                        <div class="cd-num" id="cd-seconds">00</div>
-                        <div class="cd-label">SEK</div>
-                    </div>
-                `;
-            }
+            sikrNedtaellingsBokse(cdDisplay);
             
             let d = Math.floor(diff / (1000 * 60 * 60 * 24));
             let h = Math.floor((diff / (1000 * 60 * 60)) % 24);
@@ -722,7 +970,7 @@ function findNextLiveProgram() {
             const kanalNavn = String(p.Kanal || "").trim().toUpperCase();
             const unitLower = String(p.Unit || "").toLowerCase().trim();
 
-if (kanalNavn === "SPORT LIVE" && (colorBlueUnits.includes(unitLower) || unitLower === "")) {
+            if (kanalNavn === "SPORT LIVE" && (colorBlueUnits.includes(unitLower) || unitLower === "")) {
                 return { color: 'color-blue', prio: 1 };
             } else if (kanalNavn === "SPORT LIVE" && boksUnits.includes(unitLower)) {
                 return { color: 'color-green', prio: 2 };
@@ -826,12 +1074,13 @@ if (kanalNavn === "SPORT LIVE" && (colorBlueUnits.includes(unitLower) || unitLow
                 const data = await response.json();
                 produktioner = data.programmer || [];
                 tegnKalender();
-                findNextLiveProgram(); 
+                opdaterNedtaellingsMaal();
+                tickCountdown();
             } catch (error) { console.error(error); }
             if(loader) loader.style.opacity = "0";
         }
 
-function tegnKalender() {
+        function tegnKalender() {
             container.innerHTML = '';
             const currentDate = new Date();
             const currentMonthIndex = currentDate.getMonth();
@@ -1009,16 +1258,14 @@ function tegnKalender() {
             });
         }
 
-       // KICK-OFF
+        // KICK-OFF
         fetchProductionData();
         setInterval(fetchProductionData, 1200000); 
         setInterval(opdaterAnimationer, 7000);
         setInterval(tickCountdown, 1000); 
         
-        // H1: Start KUN nedtællings-rotationen, hvis aktuel måned er juli-december (måned 6 eller mere)
-        if (new Date().getMonth() >= 6) {
-            setTimeout(switchViews, 300000);
-        }
+        // Start 5-minutters rotations-timeren (skalViseNedtaellingPaaSkaerm styrer løbende hvilket halvår der er aktivt)
+        rotationTimeoutId = setTimeout(visNedtaellingSkaerm, 300000);
 
     </script>
 </body>
