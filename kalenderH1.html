@@ -1060,10 +1060,11 @@
             return h.includes(dateStr);
         }
 
-        function getWeekNumber(d) {
-            d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-            d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
-            return Math.ceil((((d - new Date(Date.UTC(d.getUTCFullYear(), 0, 1))) / 86400000) + 1) / 7);
+        function isDarkWeek(d) {
+            const refMondayUTC = Date.UTC(2025, 11, 29); // Mandag i uge 1, 2026
+            const dayUTC = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+            const weeksSinceRef = Math.floor((dayUTC - refMondayUTC) / (7 * 86400000));
+            return ((weeksSinceRef % 2) + 2) % 2 === 1;
         }
 
         async function fetchProductionData() {
@@ -1123,7 +1124,7 @@
                         let dateObj = new Date(y, m, d);
                         
                         if (dateObj.getDay() === 0 || dateObj.getDay() === 6 || isHoliday(y, m, d)) row.classList.add('weekend');
-                        if (getWeekNumber(dateObj) % 2 === 0) row.classList.add('even-week');
+                        if (isDarkWeek(dateObj)) row.classList.add('even-week');
 
                         // Tilføjer "idag" class, hvis det er dags dato
                         if (y === currentDate.getFullYear() && m === currentDate.getMonth() && d === currentDate.getDate()) {
