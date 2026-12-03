@@ -879,7 +879,7 @@
             if (upcomingE2E) {
                 currentCountdownMode = 'e2e';
                 activeE2ETest = upcomingE2E;
-                document.getElementById('nl-header').textContent = "End-2-end test begynder om";
+                document.getElementById('nl-header').textContent = "End-2-end test starter om";
                 opdaterBundTekster(upcomingE2E.program);
             } else {
                 currentCountdownMode = 'live';
@@ -915,7 +915,7 @@
                             if (rotationTimeoutId) { clearTimeout(rotationTimeoutId); rotationTimeoutId = null; }
                             currentCountdownMode = 'e2e';
                             activeE2ETest = upcomingE2E;
-                            document.getElementById('nl-header').textContent = "End-2-end test begynder om";
+                            document.getElementById('nl-header').textContent = "End-2-end test starter om";
                             opdaterBundTekster(upcomingE2E.program);
                         }
                         if (isShowingCalendar) {
