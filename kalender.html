@@ -687,64 +687,7 @@
             };
         }
 
-        const logoBaseURL = 'https://raw.githubusercontent.com/sportlivedk/produktioner/refs/heads/main/';
-        const defaultSportLiveColor = '#dd5f12';
-
-        // Forudindlæs logoer ved opstart, så skift sker uden blink
-        ['logo.png', 'ekstrabladet.png', 'boldplus.png', 'plutotv.png'].forEach(fil => {
-            const img = new Image();
-            img.src = logoBaseURL + fil;
-        });
-
-        function opdaterNedtaellingsTema(kanalRaw, erE2E) {
-            const logoEl = document.getElementById('sl-logo');
-            const titleEl = document.getElementById('nl-title');
-            if (!logoEl || !titleEl) return;
-
-            let logoFil = 'logo.png';
-            let altTekst = 'SPORT LIVE';
-            let titelFarve = defaultSportLiveColor;
-
-            if (erE2E) {
-                const kanalUpper = String(kanalRaw || '').trim().toUpperCase();
-                if (kanalUpper === 'EKSTRA BLADET+') {
-                    logoFil = 'ekstrabladet.png';
-                    altTekst = 'Ekstra Bladet+';
-                    titelFarve = '#f43234';
-                } else if (kanalUpper === 'BOLD+') {
-                    logoFil = 'boldplus.png';
-                    altTekst = 'Bold+';
-                    titelFarve = '#4caf3d';
-                } else if (kanalUpper.includes('PLUTO TV')) {
-                    logoFil = 'plutotv.png';
-                    altTekst = 'Pluto TV';
-                    titelFarve = '#5e00ff';
-                }
-            }
-
-            const nySrc = logoBaseURL + logoFil;
-            if (logoEl.dataset.aktivLogoFil !== logoFil) {
-                logoEl.dataset.aktivLogoFil = logoFil;
-                if (logoEl.getAttribute('src') !== nySrc) {
-                    logoEl.onerror = function() {
-                        if (logoFil !== 'logo.png' && this.getAttribute('src') === nySrc) {
-                            this.src = logoFil; // Fallback til lokal mappe ved test før upload
-                        } else {
-                            this.onerror = null;
-                            this.dataset.aktivLogoFil = 'logo.png';
-                            this.src = logoBaseURL + 'logo.png';
-                        }
-                    };
-                    logoEl.src = nySrc;
-                }
-            }
-            logoEl.alt = altTekst;
-            titleEl.style.color = titelFarve;
-        }
-
         function opdaterBundTekster(programObj) {
-            opdaterNedtaellingsTema(programObj.Kanal, currentCountdownMode === 'e2e');
-
             let vasket = vaskTekstSplit(programObj.Sportsgren, programObj.Programtitel);
             const sportEl = document.getElementById('nl-sport');
             if (vasket.visSport) {
@@ -853,7 +796,6 @@
             }
 
             document.getElementById('nl-header').textContent = "Næste live-transmission";
-            opdaterNedtaellingsTema('SPORT LIVE', false);
 
             if (futureLive.length > 0) {
                 let next = futureLive[0];
