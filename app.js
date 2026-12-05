@@ -1324,6 +1324,7 @@ function opdaterVisning() {
                         program["Kanal"] || '',
                         program["Lokation"] || '',
                         'end-2-end test',
+                        'mcr',
                         dkStart.dato,
                         dkStart.tid
                     ].join(' ').toLowerCase();
@@ -1343,7 +1344,7 @@ function opdaterVisning() {
                     "Programtitel": program["Programtitel"] || "",
                     "TBC": "",
                     "Kommentator": "",
-                    "Unit": ""
+                    "Unit": "MCR"
                 });
             });
         });
@@ -2392,7 +2393,7 @@ function tegnTabel(programmer) {
                 <button class="action-btn slet-btn" disabled>✖</button>
             `;
 
-            const trMainE2E = document.createElement('tr');
+           const trMainE2E = document.createElement('tr');
             trMainE2E.className = 'main-row e2e-row';
             trMainE2E.innerHTML = `
                 <td style="${datoCelleStyle}">${pDatoFormat}</td>
@@ -2403,7 +2404,7 @@ function tegnTabel(programmer) {
                 <td><div class="mobile-sportsgren-wrapper">${program["Sportsgren"] || ''}</div></td>
                 <td><div class="prog-title-wrapper">${visProgramtitel}</div></td>
                 <td>-</td>
-                <td>-</td>
+                <td>MCR</td>
                 <td style="white-space: nowrap;">${handlingsKnapperE2E}</td>
             `;
 
