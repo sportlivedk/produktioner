@@ -3755,6 +3755,31 @@ window.onload = function() {
         if (cBtn) cBtn.style.display = 'block';
     }
 
+   // Gendan evt. aktiv visning efter automatisk versions- eller nat-opdatering
+    const autoReloadRaw = sessionStorage.getItem('sportlive_auto_reload_ui');
+    let autoReloadScrollTop = null;
+    if (autoReloadRaw) {
+        sessionStorage.removeItem('sportlive_auto_reload_ui');
+        try {
+            const ui = JSON.parse(autoReloadRaw);
+            if (!periodeParam) {
+                if (typeof ui.valgtAar === 'number') valgtAar = ui.valgtAar;
+                if (typeof ui.valgtMaaned === 'number') valgtMaaned = ui.valgtMaaned;
+                if (typeof ui.visKunIdag === 'boolean') visKunIdag = ui.visKunIdag;
+            }
+            if (typeof ui.visKunMineVagter === 'boolean') visKunMineVagter = ui.visKunMineVagter;
+            const tf = document.getElementById('typeFilter');
+            if (tf && ui.typeFilter) tf.value = ui.typeFilter;
+            if (!sogParam && typeof ui.search === 'string' && ui.search !== '') {
+                const sInput = document.getElementById('searchInput');
+                const cBtn = document.getElementById('clearSearchBtn');
+                if (sInput) sInput.value = ui.search;
+                if (cBtn) cBtn.style.display = 'block';
+            }
+            if (typeof ui.scrollTop === 'number') autoReloadScrollTop = ui.scrollTop;
+        } catch (e) {}
+    }
+
     const gemtBruger = localStorage.getItem('sportlive_user');
     const gemtRolle = localStorage.getItem('sportlive_role');
     const gemtNavn = localStorage.getItem('sportlive_navn');
@@ -3768,32 +3793,120 @@ window.onload = function() {
         aktuelPassLen = gemtPassLen || 8;
         aktuelNotifikation = (gemtNotif === "true"); 
         afslutLogin();
+
+        if (autoReloadScrollTop !== null && autoReloadScrollTop > 0) {
+            const scrollCheck = setInterval(() => {
+                const tbl = document.getElementById('programTable');
+                const tc = document.querySelector('.table-container');
+                if (tbl && tbl.style.display === 'table' && tc) {
+                    tc.scrollTop = autoReloadScrollTop;
+                    clearInterval(scrollCheck);
+                }
+            }, 100);
+            setTimeout(() => clearInterval(scrollCheck), 10000);
+        }
     } else {
         document.getElementById('loginOverlay').style.display = 'flex';
         document.getElementById('loginUsername').focus();
     }
 
-    setInterval(() => {
-        if (brugerRolle !== "") {
-            let erForstyrret = false;
-            
-            document.querySelectorAll('.detail-row').forEach(row => {
-                if (row.style.display === 'table-row') erForstyrret = true;
-            });
-            
-            if (document.getElementById('programModal').style.display === 'block') erForstyrret = true;
-            if (document.getElementById('profileModal').style.display === 'flex') erForstyrret = true;
-            if (document.getElementById('customDialog').style.display === 'flex') erForstyrret = true;
-            
-            const techM = document.getElementById('techModal');
-            if (techM && techM.style.display === 'block') erForstyrret = true;
+    // Automatisk versions-tjek (GitHub) og natlig oprydning
+    const opstartsDato = new Date();
+    const opstartsDatoStr = `${opstartsDato.getFullYear()}-${String(opstartsDato.getMonth() + 1).padStart(2, '0')}-${String(opstartsDato.getDate()).padStart(2, '0')}`;
+    let aktivKodeSignatur = null;
 
-            const mcrM = document.getElementById('mcrModal');
-            if (mcrM && mcrM.style.display === 'flex') erForstyrret = true;
-
-            if (!erForstyrret) {
-                loadProgrammer(true);
+    async function hentKodeSignatur(tvingFriskCache = false) {
+        if (window.location.protocol === 'file:') return null;
+        const filer = [window.location.href.split('#')[0], 'app.js', 'style.css'];
+        const dele = await Promise.all(filer.map(async (fil) => {
+            const res = await fetch(fil, { cache: tvingFriskCache ? 'reload' : 'no-cache' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const txt = await res.text();
+            let hash = 5381;
+            for (let i = 0; i < txt.length; i++) {
+                hash = ((hash << 5) + hash) ^ txt.charCodeAt(i);
             }
+            return (hash >>> 0).toString(36) + ':' + txt.length;
+        }));
+        return dele.join('|');
+    }
+
+    hentKodeSignatur(false).then(sig => { aktivKodeSignatur = sig; }).catch(() => {});
+
+    setInterval(async () => {
+        let erForstyrret = false;
+        
+        document.querySelectorAll('.detail-row').forEach(row => {
+            if (row.style.display === 'table-row') erForstyrret = true;
+        });
+        
+        if (document.getElementById('programModal').style.display === 'block') erForstyrret = true;
+        if (document.getElementById('profileModal').style.display === 'flex') erForstyrret = true;
+        if (document.getElementById('customDialog').style.display === 'flex') erForstyrret = true;
+        
+        const techM = document.getElementById('techModal');
+        if (techM && techM.style.display === 'block') erForstyrret = true;
+
+        const mcrM = document.getElementById('mcrModal');
+        if (mcrM && mcrM.style.display === 'flex') erForstyrret = true;
+
+        const aktivEl = document.activeElement;
+        if (aktivEl && (aktivEl.id === 'searchInput' || aktivEl.id === 'typeFilter' || aktivEl.id === 'mobileMonthFilter')) {
+            erForstyrret = true;
+        }
+        if (brugerRolle === "") {
+            const uVal = document.getElementById('loginUsername')?.value || '';
+            const pVal = document.getElementById('loginPassword')?.value || '';
+            if (uVal !== '' || pVal !== '') erForstyrret = true;
+        }
+
+        if (erForstyrret) return;
+
+        // 1. Tjek om koden på GitHub er ændret, eller om vi har passeret kl. 04:00 på et nyt døgn
+        try {
+            const nu = new Date();
+            const nuDatoStr = `${nu.getFullYear()}-${String(nu.getMonth() + 1).padStart(2, '0')}-${String(nu.getDate()).padStart(2, '0')}`;
+            const natligOprydning = (nuDatoStr !== opstartsDatoStr && nu.getHours() >= 4);
+
+            const nySignatur = await hentKodeSignatur(false);
+            const nyKodeFundet = Boolean(aktivKodeSignatur && nySignatur && nySignatur !== aktivKodeSignatur);
+
+            if (!aktivKodeSignatur && nySignatur) {
+                aktivKodeSignatur = nySignatur;
+            }
+
+            const sidsteReload = Number(sessionStorage.getItem('sportlive_last_autoreload') || 0);
+            if ((nyKodeFundet || natligOprydning) && (Date.now() - sidsteReload > 300000)) {
+                await hentKodeSignatur(true); // Tvinger nye filer ind i browserens cache før reload
+                sessionStorage.setItem('sportlive_last_autoreload', String(Date.now()));
+
+                const skiftedeMaanedPaaDefaultVisning = (
+                    natligOprydning &&
+                    !visKunIdag &&
+                    valgtAar === opstartsDato.getFullYear() &&
+                    valgtMaaned === opstartsDato.getMonth() &&
+                    (nu.getFullYear() !== opstartsDato.getFullYear() || nu.getMonth() !== opstartsDato.getMonth())
+                );
+
+                const tc = document.querySelector('.table-container');
+                sessionStorage.setItem('sportlive_auto_reload_ui', JSON.stringify({
+                    valgtAar: skiftedeMaanedPaaDefaultVisning ? nu.getFullYear() : valgtAar,
+                    valgtMaaned: skiftedeMaanedPaaDefaultVisning ? nu.getMonth() : valgtMaaned,
+                    visKunIdag: visKunIdag,
+                    visKunMineVagter: visKunMineVagter,
+                    typeFilter: document.getElementById('typeFilter')?.value || 'alle',
+                    search: document.getElementById('searchInput')?.value || '',
+                    scrollTop: tc ? tc.scrollTop : 0
+                }));
+
+                window.location.reload();
+                return;
+            }
+        } catch (e) {}
+
+        // 2. Almindelig baggrundsopdatering af programdata
+        if (brugerRolle !== "") {
+            loadProgrammer(true);
         }
     }, 600000);
     
