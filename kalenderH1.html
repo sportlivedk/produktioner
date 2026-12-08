@@ -203,6 +203,10 @@
             flex-shrink: 0;
         }
 
+.month-year {
+            color: #8c8c8c;
+        }
+
         .day-row {
             height: calc(96.8vh / 31); 
             display: flex;
@@ -1162,7 +1166,8 @@
                 col.className = 'month-column';
                 let header = document.createElement('div');
                 header.className = 'month-header';
-                header.textContent = monthNames[m];
+                const kortAar = String(y).slice(-2);
+                header.innerHTML = `<span>${monthNames[m]} <span class="month-year">'${kortAar}</span></span>`;
                 col.appendChild(header);
 
                 for (let d = 1; d <= 31; d++) {
