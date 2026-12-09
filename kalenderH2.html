@@ -74,6 +74,8 @@
 
         /* --- DESIGN TIL NÆSTE LIVE-SKÆRM --- */
         .nl-logo {
+            width: auto;
+            height: auto;
             max-width: 40vw; 
             max-height: 25vh;
             margin-bottom: 3vh;
@@ -695,12 +697,54 @@
 
         const logoBaseURL = 'https://raw.githubusercontent.com/sportlivedk/produktioner/refs/heads/main/';
         const defaultSportLiveColor = '#dd5f12';
+        const logoDimensionCache = {};
 
-        // Forudindlæs logoer ved opstart, så skift sker uden blink
+        // Skalerer alle kanallogoer så de får præcis samme størrelsesforhold på 4K som i 1920x1080
+        function anvendLogoDimensioner(logoEl, natW, natH) {
+            if (!logoEl || !natW || !natH) return;
+            const maxVw = Math.min((natW / 1920) * 100, 40);
+            const maxVhBredde = 25 * (natW / natH);
+            logoEl.style.width = `min(${maxVw.toFixed(4)}vw, ${maxVhBredde.toFixed(4)}vh)`;
+        }
+
+        function tilpasLogoTil1080Forhold(logoEl) {
+            if (!logoEl) return;
+            const aktivFil = logoEl.dataset.aktivLogoFil || 'logo.png';
+            const cached = logoDimensionCache[aktivFil];
+            if (cached) {
+                anvendLogoDimensioner(logoEl, cached.w, cached.h);
+            } else if (logoEl.complete && logoEl.naturalWidth > 0 && logoEl.naturalHeight > 0) {
+                logoDimensionCache[aktivFil] = { w: logoEl.naturalWidth, h: logoEl.naturalHeight };
+                anvendLogoDimensioner(logoEl, logoEl.naturalWidth, logoEl.naturalHeight);
+            }
+        }
+
+        // Forudindlæs logoer og gem deres naturlige dimensioner ved opstart, så skift sker uden blink
         ['logo.png', 'ekstrabladet.png', 'boldplus.png', 'plutotv.png'].forEach(fil => {
             const img = new Image();
+            img.onload = function() {
+                if (this.naturalWidth > 0 && this.naturalHeight > 0) {
+                    logoDimensionCache[fil] = { w: this.naturalWidth, h: this.naturalHeight };
+                    const logoEl = document.getElementById('sl-logo');
+                    if (logoEl && (logoEl.dataset.aktivLogoFil || 'logo.png') === fil) {
+                        anvendLogoDimensioner(logoEl, this.naturalWidth, this.naturalHeight);
+                    }
+                }
+            };
             img.src = logoBaseURL + fil;
         });
+
+        const initSlLogo = document.getElementById('sl-logo');
+        if (initSlLogo) {
+            initSlLogo.addEventListener('load', function() {
+                if (this.naturalWidth > 0 && this.naturalHeight > 0) {
+                    const aktivFil = this.dataset.aktivLogoFil || 'logo.png';
+                    logoDimensionCache[aktivFil] = { w: this.naturalWidth, h: this.naturalHeight };
+                    anvendLogoDimensioner(this, this.naturalWidth, this.naturalHeight);
+                }
+            });
+            tilpasLogoTil1080Forhold(initSlLogo);
+        }
 
         function opdaterNedtaellingsTema(kanalRaw, erE2E) {
             const logoEl = document.getElementById('sl-logo');
@@ -731,6 +775,11 @@
             const nySrc = logoBaseURL + logoFil;
             if (logoEl.dataset.aktivLogoFil !== logoFil) {
                 logoEl.dataset.aktivLogoFil = logoFil;
+                if (logoDimensionCache[logoFil]) {
+                    anvendLogoDimensioner(logoEl, logoDimensionCache[logoFil].w, logoDimensionCache[logoFil].h);
+                } else {
+                    logoEl.style.width = '';
+                }
                 if (logoEl.getAttribute('src') !== nySrc) {
                     logoEl.onerror = function() {
                         if (logoFil !== 'logo.png' && this.getAttribute('src') === nySrc) {
@@ -738,11 +787,20 @@
                         } else {
                             this.onerror = null;
                             this.dataset.aktivLogoFil = 'logo.png';
+                            if (logoDimensionCache['logo.png']) {
+                                anvendLogoDimensioner(this, logoDimensionCache['logo.png'].w, logoDimensionCache['logo.png'].h);
+                            } else {
+                                this.style.width = '';
+                            }
                             this.src = logoBaseURL + 'logo.png';
                         }
                     };
                     logoEl.src = nySrc;
+                } else {
+                    tilpasLogoTil1080Forhold(logoEl);
                 }
+            } else {
+                tilpasLogoTil1080Forhold(logoEl);
             }
             logoEl.alt = altTekst;
             titleEl.style.color = titelFarve;
