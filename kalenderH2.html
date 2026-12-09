@@ -702,7 +702,7 @@
         // Skalerer alle kanallogoer så de får præcis samme størrelsesforhold på 4K som i 1920x1080
         function anvendLogoDimensioner(logoEl, natW, natH) {
             if (!logoEl || !natW || !natH) return;
-            const maxVw = Math.min((natW / 1920) * 100, 40);
+            const maxVw = Math.min((natW / 3840) * 100, 40);
             const maxVhBredde = 25 * (natW / natH);
             logoEl.style.width = `min(${maxVw.toFixed(4)}vw, ${maxVhBredde.toFixed(4)}vh)`;
         }
