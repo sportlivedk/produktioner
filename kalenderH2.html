@@ -61,28 +61,34 @@
             top: 0;
             left: 0;
             background-color: transparent;
-            transition: opacity 0.8s ease-in-out;
-            opacity: 0;
+            visibility: hidden;
             pointer-events: none;
             z-index: 20;
-            backface-visibility: hidden;
         }
 
-        .photo-frame {
-            width: 75vw;
-            height: 75vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+        .photo-stage {
+            position: relative;
+            display: block;
         }
 
-        .photo-img {
+        #photo-canvas {
+            display: block;
             width: 100%;
             height: 100%;
-            object-fit: cover;
-            border-radius: 0.5vw;
-            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.10);
-            display: block;
+        }
+
+        /* Ensfarvet #fdfdfd-gardin (SolidColorDrawQuad uden tekstur), så selve fotoet står 100% stille under fade */
+        #photo-veil {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #fdfdfd;
+            opacity: 1;
+            transition: opacity 1.15s cubic-bezier(0.4, 0.0, 0.2, 1);
+            pointer-events: none;
+            backface-visibility: hidden;
         }
 
         /* --- STRUKTUR TIL CENTRERING AF NEDTÆLLING --- */
@@ -455,8 +461,9 @@
 
     <!-- FOTO VISNING (BAG KULISSERNE) -->
     <div id="photo-container">
-        <div class="photo-frame">
-            <img alt="SPORT LIVE produktion" class="photo-img" id="photo-img" decoding="async">
+        <div class="photo-stage" id="photo-stage">
+            <canvas id="photo-canvas"></canvas>
+            <div id="photo-veil"></div>
         </div>
     </div>
 
@@ -471,9 +478,9 @@
         // --- ROTATIONS-, FOTO- OG END-2-END STYRING ---
         const KALENDER_VISNING_MS = 300000;   // Kalender vises i 5 minutter mellem indslag
         const NEDTAELLING_VISNING_MS = 20000; // Nedtællingsside vises i 20 sekunder
-        const FOTO_VISNING_MS = 20000;        // Fotoside vises i 20 sekunder
-        const FADE_TID_MS = 800;              // Matcher CSS transition: opacity 0.8s
-        const GPU_WARMUP_MS = 90;             // Kort klargøring af GPU-tekstur før indblænding
+        const FOTO_VISNING_MS = 20000;        // Fotoside vises i 20 sekunder (fuldt synlig)
+        const FADE_TID_MS = 800;              // Matcher kalender/nedtælling CSS transition: opacity 0.8s
+        const FOTO_FADE_TID_MS = 1150;        // Matcher #photo-veil CSS transition: opacity 1.15s
         const LIVE_EKSKLUSIV_FOER_START_MS = 2 * 60 * 60 * 1000; // Kun nedtælling fra 2 timer før live-start
         const FOTOS_API_URLS = [
             'https://api.github.com/repos/sportlivedk/produktioner/contents/Fotos',
@@ -485,15 +492,19 @@
         let isShowingCalendar = true;
         let activeView = 'calendar'; // 'calendar', 'countdown' eller 'photo'
         let erFotoSynligtEllerFaderUd = false;
+        let sidsteKalenderRulMs = 0;
         let rotationTimeoutId = null;
         let fadeTimeoutId = null;
         let preloadDelayTimeoutId = null;
+        let resizeDebounceId = null;
         let naestePauseErFoto = false; // Skifter mellem false (nedtælling) og true (foto)
         let pendingPhotoAttemptId = 0;
 
         let fotoUrls = [];
         let fotoKoe = [];
         let sidstVisteFotoUrl = null;
+        let sidstTegnedeFotoImg = null;
+        let sidstTegnedeFotoUrl = null;
         let forudindlaestFoto = null; // { url, img }
         let henterFotosPromise = null;
 
@@ -517,6 +528,122 @@
                     requestAnimationFrame(resolve);
                 });
             });
+        }
+
+        function tegnAfrundetRektangelSti(ctx, x, y, w, h, r) {
+            const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.arcTo(x + w, y, x + w, y + h, radius);
+            ctx.arcTo(x + w, y + h, x, y + h, radius);
+            ctx.arcTo(x, y + h, x, y, radius);
+            ctx.arcTo(x, y, x + w, y, radius);
+            ctx.closePath();
+        }
+
+        // For-skalerer fotoet 1:1 til skærmens 75%-ramme og indbager både runde hjørner og blød skygge
+        // på et uigennemsigtigt #fdfdfd-canvas, så Pi-boksen ikke skal skalere eller maskere under selve faden
+        function tegnFotoPaaCanvas(img, url) {
+            const canvas = document.getElementById('photo-canvas');
+            const stage = document.getElementById('photo-stage');
+            if (!canvas || !stage || !img || !img.naturalWidth || !img.naturalHeight) return false;
+
+            const vwPx = Math.max(320, window.innerWidth || 1920);
+            const vhPx = Math.max(240, window.innerHeight || 1080);
+            const dpr = Math.min(2, window.devicePixelRatio || 1);
+            const viewportKey = `${vwPx}x${vhPx}@${dpr}`;
+
+            if (canvas.dataset.klarFotoUrl === url && canvas.dataset.klarViewport === viewportKey) {
+                return true;
+            }
+
+            const cssPhotoW = Math.round(vwPx * 0.75);
+            const cssPhotoH = Math.round(vhPx * 0.75);
+            const cssPad = Math.ceil(Math.max(72, vwPx * 0.022));
+            const cssStageW = cssPhotoW + cssPad * 2;
+            const cssStageH = cssPhotoH + cssPad * 2;
+
+            stage.style.width = cssStageW + 'px';
+            stage.style.height = cssStageH + 'px';
+
+            const canvasW = Math.round(cssStageW * dpr);
+            const canvasH = Math.round(cssStageH * dpr);
+            if (canvas.width !== canvasW || canvas.height !== canvasH) {
+                canvas.width = canvasW;
+                canvas.height = canvasH;
+            }
+
+            const ctx = canvas.getContext('2d', { alpha: false });
+            if (!ctx) return false;
+
+            const padPx = Math.round(cssPad * dpr);
+            const photoWPx = Math.round(cssPhotoW * dpr);
+            const photoHPx = Math.round(cssPhotoH * dpr);
+            const radiusPx = Math.round(vwPx * 0.005 * dpr);
+
+            // 1. Udfyld hele lærredet med sidens #fdfdfd-baggrundsfarve (nul alpha-kanal)
+            ctx.fillStyle = '#fdfdfd';
+            ctx.fillRect(0, 0, canvasW, canvasH);
+
+            // 2. Indbag den bløde slagskygge direkte på #fdfdfd-baggrunden
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.10)';
+            ctx.shadowBlur = 36 * dpr;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 12 * dpr;
+            ctx.fillStyle = '#fdfdfd';
+            tegnAfrundetRektangelSti(ctx, padPx, padPx, photoWPx, photoHPx, radiusPx);
+            ctx.fill();
+            ctx.restore();
+
+            // 3. Beskær med runde hjørner og tegn fotoet i nøjagtig 1:1 skærmopløsning (object-fit: cover)
+            const natW = img.naturalWidth;
+            const natH = img.naturalHeight;
+            const srcRatio = natW / natH;
+            const dstRatio = photoWPx / photoHPx;
+            let sx = 0, sy = 0, sw = natW, sh = natH;
+
+            if (srcRatio > dstRatio) {
+                sw = natH * dstRatio;
+                sx = (natW - sw) / 2;
+            } else {
+                sh = natW / dstRatio;
+                sy = (natH - sh) / 2;
+            }
+
+            ctx.save();
+            tegnAfrundetRektangelSti(ctx, padPx, padPx, photoWPx, photoHPx, radiusPx);
+            ctx.clip();
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'medium';
+            try {
+                ctx.drawImage(img, sx, sy, sw, sh, padPx, padPx, photoWPx, photoHPx);
+            } catch (err) {
+                ctx.restore();
+                return false;
+            }
+            ctx.restore();
+
+            canvas.dataset.klarFotoUrl = url;
+            canvas.dataset.klarViewport = viewportKey;
+            sidstTegnedeFotoImg = img;
+            sidstTegnedeFotoUrl = url;
+            return true;
+        }
+
+        function klargorCanvasIBaggrunden(img, url) {
+            if (!img || !url) return;
+            if (erFotoSynligtEllerFaderUd || activeView !== 'calendar') return;
+
+            const tidSidenRul = Date.now() - sidsteKalenderRulMs;
+            if (tidSidenRul < 1400) {
+                setTimeout(() => klargorCanvasIBaggrunden(img, url), 1500 - tidSidenRul);
+                return;
+            }
+
+            if (!erFotoSynligtEllerFaderUd && activeView === 'calendar' && fotoKoe[0] === url) {
+                tegnFotoPaaCanvas(img, url);
+            }
         }
 
         function blandArray(arr) {
@@ -581,7 +708,7 @@
             }
 
             if (activeView === 'calendar' && !erFotoSynligtEllerFaderUd) {
-                planlaegBaggrundsForudindlaesning(800);
+                planlaegBaggrundsForudindlaesning(900);
             }
         }
 
@@ -610,7 +737,7 @@
                         img.onerror = null;
                         resolve(null);
                     }
-                }, timeoutMs || 5000);
+                }, timeoutMs || 6000);
 
                 img.onload = () => {
                     if (afgjort) return;
@@ -637,61 +764,6 @@
                 };
 
                 img.src = url;
-            });
-        }
-
-        // Klargør og dekoder billedet direkte på selve DOM <img>-elementet, mens det er skjult
-        function klargorDomFotoElement(url, timeoutMs) {
-            return new Promise((resolve) => {
-                const photoImgEl = document.getElementById('photo-img');
-                if (!photoImgEl || !url) { resolve(false); return; }
-
-                if (photoImgEl.dataset.klarFotoUrl === url && photoImgEl.complete && photoImgEl.naturalWidth > 0) {
-                    if (typeof photoImgEl.decode === 'function') {
-                        photoImgEl.decode().then(() => resolve(true)).catch(() => resolve(true));
-                    } else {
-                        resolve(true);
-                    }
-                    return;
-                }
-
-                let afgjort = false;
-                const rydLyttere = () => {
-                    photoImgEl.removeEventListener('load', onLoad);
-                    photoImgEl.removeEventListener('error', onError);
-                };
-
-                const afslut = (ok) => {
-                    if (afgjort) return;
-                    afgjort = true;
-                    clearTimeout(timer);
-                    rydLyttere();
-                    if (ok) {
-                        photoImgEl.dataset.klarFotoUrl = url;
-                    }
-                    resolve(ok);
-                };
-
-                const onLoad = () => {
-                    if (typeof photoImgEl.decode === 'function') {
-                        photoImgEl.decode().then(() => afslut(true)).catch(() => afslut(true));
-                    } else {
-                        afslut(true);
-                    }
-                };
-
-                const onError = () => afslut(false);
-
-                const timer = setTimeout(() => afslut(false), timeoutMs || 5000);
-
-                photoImgEl.dataset.klarFotoUrl = '';
-                photoImgEl.addEventListener('load', onLoad, { once: true });
-                photoImgEl.addEventListener('error', onError, { once: true });
-                photoImgEl.src = url;
-
-                if (photoImgEl.complete && photoImgEl.naturalWidth > 0) {
-                    onLoad();
-                }
             });
         }
 
@@ -780,23 +852,30 @@
             const naesteUrl = fotoKoe[0];
             if (!naesteUrl) return;
 
-            const photoImgEl = document.getElementById('photo-img');
-            const alleredeKlarIDom = (
-                photoImgEl &&
-                photoImgEl.dataset.klarFotoUrl === naesteUrl &&
-                photoImgEl.complete &&
-                photoImgEl.naturalWidth > 0
+            const canvas = document.getElementById('photo-canvas');
+            const vwPx = Math.max(320, window.innerWidth || 1920);
+            const vhPx = Math.max(240, window.innerHeight || 1080);
+            const dpr = Math.min(2, window.devicePixelRatio || 1);
+            const viewportKey = `${vwPx}x${vhPx}@${dpr}`;
+
+            const alleredeKlarPaaCanvas = (
+                canvas &&
+                canvas.dataset.klarFotoUrl === naesteUrl &&
+                canvas.dataset.klarViewport === viewportKey
             );
-            if (forudindlaestFoto && forudindlaestFoto.url === naesteUrl && alleredeKlarIDom) {
+
+            if (forudindlaestFoto && forudindlaestFoto.url === naesteUrl) {
+                if (!alleredeKlarPaaCanvas && !erFotoSynligtEllerFaderUd && activeView === 'calendar') {
+                    klargorCanvasIBaggrunden(forudindlaestFoto.img, naesteUrl);
+                }
                 return;
             }
 
-            proevIndlaesBillede(naesteUrl, 8000).then((img) => {
+            proevIndlaesBillede(naesteUrl, 9000).then((img) => {
                 if (!img || fotoKoe[0] !== naesteUrl) return;
                 forudindlaestFoto = { url: naesteUrl, img: img };
-                // Hvis fotovisningen ikke er aktiv eller ved at blænde ud, klargøres DOM-billedet straks i baggrunden
                 if (!erFotoSynligtEllerFaderUd && activeView === 'calendar') {
-                    klargorDomFotoElement(naesteUrl, 6000);
+                    klargorCanvasIBaggrunden(img, naesteUrl);
                 }
             });
         }
@@ -805,27 +884,33 @@
             pendingPhotoAttemptId++;
             const cal = document.getElementById('calendar-container');
             const nl = document.getElementById('next-live-container');
-            const photo = document.getElementById('photo-container');
+            const photoContainer = document.getElementById('photo-container');
+            const photoVeil = document.getElementById('photo-veil');
             if (fadeTimeoutId) { clearTimeout(fadeTimeoutId); fadeTimeoutId = null; }
 
             cal.style.opacity = '0';
             cal.style.pointerEvents = 'none';
-            if (photo) {
-                photo.style.transition = '';
-                photo.style.opacity = '0';
-                photo.style.pointerEvents = 'none';
+
+            let udblaendTidMs = FADE_TID_MS;
+            if (erFotoSynligtEllerFaderUd && photoVeil) {
+                photoVeil.style.transition = '';
+                photoVeil.style.opacity = '1';
+                udblaendTidMs = FOTO_FADE_TID_MS;
             }
 
             fadeTimeoutId = setTimeout(() => {
                 fadeTimeoutId = null;
                 erFotoSynligtEllerFaderUd = false;
-                if (photo) {
-                    photo.style.willChange = 'auto';
+                if (photoContainer) {
+                    photoContainer.style.visibility = 'hidden';
+                }
+                if (photoVeil) {
+                    photoVeil.style.willChange = 'auto';
                 }
                 nl.style.opacity = '1';
                 nl.style.pointerEvents = 'auto';
                 planlaegBaggrundsForudindlaesning(1200);
-            }, FADE_TID_MS);
+            }, udblaendTidMs);
 
             isShowingCalendar = false;
             activeView = 'countdown';
@@ -835,31 +920,38 @@
             pendingPhotoAttemptId++;
             const cal = document.getElementById('calendar-container');
             const nl = document.getElementById('next-live-container');
-            const photo = document.getElementById('photo-container');
+            const photoContainer = document.getElementById('photo-container');
+            const photoVeil = document.getElementById('photo-veil');
             if (fadeTimeoutId) { clearTimeout(fadeTimeoutId); fadeTimeoutId = null; }
 
             nl.style.opacity = '0';
             nl.style.pointerEvents = 'none';
-            if (photo) {
-                photo.style.transition = '';
-                photo.style.opacity = '0';
-                photo.style.pointerEvents = 'none';
+
+            // Hvis et foto vises, lader vi selve fotoet stå 100% stille og blænder kun det ensfarvede #fdfdfd-gardin ind
+            let udblaendTidMs = FADE_TID_MS;
+            if (erFotoSynligtEllerFaderUd && photoVeil) {
+                photoVeil.style.transition = '';
+                photoVeil.style.opacity = '1';
+                udblaendTidMs = FOTO_FADE_TID_MS;
             }
 
             fadeTimeoutId = setTimeout(() => {
                 fadeTimeoutId = null;
                 erFotoSynligtEllerFaderUd = false;
-                if (photo) {
-                    photo.style.willChange = 'auto';
+                if (photoContainer) {
+                    photoContainer.style.visibility = 'hidden';
+                }
+                if (photoVeil) {
+                    photoVeil.style.willChange = 'auto';
                 }
                 cal.style.opacity = '1';
                 cal.style.pointerEvents = 'auto';
                 if (typeof onFadeOutDone === 'function') {
                     onFadeOutDone();
                 }
-                // Vent til kalenderen er færdig med at blænde ind, før næste foto hentes og dekodes i baggrunden
-                planlaegBaggrundsForudindlaesning(FADE_TID_MS + 400);
-            }, FADE_TID_MS);
+                // Vent til kalenderen er færdig med at blænde ind, før næste foto tegnes på det skjulte canvas
+                planlaegBaggrundsForudindlaesning(FADE_TID_MS + 500);
+            }, udblaendTidMs);
 
             isShowingCalendar = true;
             activeView = 'calendar';
@@ -907,55 +999,57 @@
                 return;
             }
 
-            const photoImgEl = document.getElementById('photo-img');
+            const photoCanvas = document.getElementById('photo-canvas');
             const photoContainer = document.getElementById('photo-container');
+            const photoVeil = document.getElementById('photo-veil');
             const cal = document.getElementById('calendar-container');
             const nl = document.getElementById('next-live-container');
-            if (!photoImgEl || !photoContainer || !cal || !nl) {
+            if (!photoCanvas || !photoContainer || !photoVeil || !cal || !nl) {
                 visKunNedtaellingNu();
                 return;
             }
 
-            // 1. Find og sikr at det valgte billede kan hentes (overlap evt. netværkshentning med udblænding)
+            // 1. Vælg og sikr at billedet er i hukommelsen
             let valgtUrl = null;
+            let klarImg = null;
             const maxForsoeg = Math.min(2, fotoUrls.length);
 
             for (let forsoeg = 0; forsoeg < maxForsoeg; forsoeg++) {
                 const kandidatUrl = traekNaesteFotoUrl();
                 if (!kandidatUrl) break;
 
-                const alleredeKlarIDom = (
-                    photoImgEl.dataset.klarFotoUrl === kandidatUrl &&
-                    photoImgEl.complete &&
-                    photoImgEl.naturalWidth > 0
-                );
-
-                if (alleredeKlarIDom || (forudindlaestFoto && forudindlaestFoto.url === kandidatUrl && forudindlaestFoto.img)) {
+                if (forudindlaestFoto && forudindlaestFoto.url === kandidatUrl && forudindlaestFoto.img) {
                     valgtUrl = kandidatUrl;
-                    if (forudindlaestFoto && forudindlaestFoto.url === kandidatUrl) {
-                        forudindlaestFoto = null;
-                    }
+                    klarImg = forudindlaestFoto.img;
+                    forudindlaestFoto = null;
                     break;
                 }
 
-                const indlaest = await proevIndlaesBillede(kandidatUrl, 5000);
+                if (sidstTegnedeFotoUrl === kandidatUrl && sidstTegnedeFotoImg) {
+                    valgtUrl = kandidatUrl;
+                    klarImg = sidstTegnedeFotoImg;
+                    break;
+                }
+
+                const indlaest = await proevIndlaesBillede(kandidatUrl, 6000);
                 if (attemptId !== pendingPhotoAttemptId || isLockedForE2E || !skalViseNedtaellingPaaSkaerm()) {
                     return;
                 }
                 if (indlaest) {
                     valgtUrl = kandidatUrl;
+                    klarImg = indlaest;
                     break;
                 }
             }
 
-            if (!valgtUrl) {
+            if (!valgtUrl || !klarImg) {
                 visKunNedtaellingNu();
                 return;
             }
 
-            // 2. Blænd nuværende visning (kalender, nedtælling eller forrige foto) helt ud til rolig #fdfdfd-baggrund,
-            //    uden at belaste Pi-boksen med billeddekodning eller GPU-upload midt i udblændingen
+            // 2. Blænd aktuel visning roligt ud til #fdfdfd
             if (fadeTimeoutId) { clearTimeout(fadeTimeoutId); fadeTimeoutId = null; }
+            const komFraFoto = erFotoSynligtEllerFaderUd;
             isShowingCalendar = false;
             activeView = 'photo';
 
@@ -963,25 +1057,28 @@
             cal.style.pointerEvents = 'none';
             nl.style.opacity = '0';
             nl.style.pointerEvents = 'none';
-            photoContainer.style.transition = '';
-            photoContainer.style.opacity = '0';
-            photoContainer.style.pointerEvents = 'none';
 
-            await ventMs(FADE_TID_MS);
+            if (komFraFoto) {
+                photoVeil.style.willChange = 'opacity';
+                photoVeil.style.transition = '';
+                photoVeil.style.opacity = '1';
+                await ventMs(FOTO_FADE_TID_MS);
+            } else {
+                await ventMs(FADE_TID_MS);
+            }
+
             if (attemptId !== pendingPhotoAttemptId || isLockedForE2E || !skalViseNedtaellingPaaSkaerm()) {
                 return;
             }
 
-            erFotoSynligtEllerFaderUd = false;
+            // 3. Mens skærmen er dækket 100% af #fdfdfd: Sørg for at 1:1-canvas er færdigtegnet bag gardinet
+            photoVeil.style.willChange = 'opacity';
+            photoVeil.style.transition = 'none';
+            photoVeil.style.opacity = '1';
+            void photoVeil.offsetHeight;
 
-            // 3. Mens skærmen står helt stille på den hvide #fdfdfd-baggrund:
-            //    Sæt og dekod billedet på selve DOM-elementet og tving Chromium til at oprette GPU-laget
-            //    og uploade den skalerede 4K-tekstur (ved usynlig opacity 0.001) FØR selve 0.8s fade-in starter
-            const klarOk = await klargorDomFotoElement(valgtUrl, 5000);
-            if (attemptId !== pendingPhotoAttemptId || isLockedForE2E || !skalViseNedtaellingPaaSkaerm()) {
-                return;
-            }
-            if (!klarOk) {
+            const tegnetOk = tegnFotoPaaCanvas(klarImg, valgtUrl);
+            if (!tegnetOk) {
                 visKunNedtaellingNu();
                 return;
             }
@@ -990,26 +1087,23 @@
             sidstVisteFotoUrl = valgtUrl;
             naestePauseErFoto = false; // Næste 5-minutters visning bliver nedtællingssiden
 
-            photoContainer.style.willChange = 'opacity';
-            photoContainer.style.transition = 'none';
-            photoContainer.style.opacity = '0.001';
+            photoContainer.style.visibility = 'visible';
             void photoContainer.offsetHeight;
 
             await ventToFrames();
-            await ventMs(GPU_WARMUP_MS);
+            await ventMs(40);
             if (attemptId !== pendingPhotoAttemptId || isLockedForE2E || !skalViseNedtaellingPaaSkaerm()) {
                 return;
             }
 
-            // 4. Start selve indblændingen som ren 60 Hz GPU-komposition uden frame-drops
-            photoContainer.style.transition = '';
-            void photoContainer.offsetHeight;
+            // 4. Løft det ensfarvede #fdfdfd-gardin (opacity 1 -> 0), mens selve foto-canvaset står 100% stille
+            photoVeil.style.transition = '';
+            void photoVeil.offsetHeight;
 
             await new Promise(resolve => {
                 requestAnimationFrame(() => {
                     if (attemptId === pendingPhotoAttemptId && !isLockedForE2E && skalViseNedtaellingPaaSkaerm()) {
-                        photoContainer.style.opacity = '1';
-                        photoContainer.style.pointerEvents = 'auto';
+                        photoVeil.style.opacity = '0';
                     }
                     resolve();
                 });
@@ -1019,9 +1113,9 @@
                 return;
             }
 
-            // Hent næste foto til hukommelsen efter indblændingen er helt færdig (uden at røre det viste DOM-billede)
-            planlaegBaggrundsForudindlaesning(FADE_TID_MS + 600);
-            rotationTimeoutId = setTimeout(visKalenderSkaerm, FOTO_VISNING_MS);
+            // Hent næste foto til hukommelsen efter indblændingen er faldet helt til ro (uden at røre det synlige canvas)
+            planlaegBaggrundsForudindlaesning(FOTO_FADE_TID_MS + 600);
+            rotationTimeoutId = setTimeout(visKalenderSkaerm, FOTO_FADE_TID_MS + FOTO_VISNING_MS);
         }
 
         function visNedtaellingSkaerm() {
@@ -1061,6 +1155,15 @@
 
             rotationTimeoutId = setTimeout(visNedtaellingSkaerm, KALENDER_VISNING_MS); // Kalender vises i 5 minutter
         }
+
+        window.addEventListener('resize', () => {
+            if (resizeDebounceId) clearTimeout(resizeDebounceId);
+            resizeDebounceId = setTimeout(() => {
+                if (sidstTegnedeFotoImg && sidstTegnedeFotoUrl) {
+                    tegnFotoPaaCanvas(sidstTegnedeFotoImg, sidstTegnedeFotoUrl);
+                }
+            }, 250);
+        });
 
         // --- SKUDSIKKER DATO- OG TIDS-LOGIK ---
         let nextProgramDateObj = null;
@@ -1912,6 +2015,7 @@
 
         function opdaterAnimationer() {
             if (!isShowingCalendar) return;
+            sidsteKalenderRulMs = Date.now();
             globalTick++;
             const wrappers = document.querySelectorAll('.animator-wrapper');
             wrappers.forEach(wrapper => {
