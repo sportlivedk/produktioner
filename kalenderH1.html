@@ -50,6 +50,40 @@
             z-index: 20;
         }
 
+        #photo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100vw;
+            height: 100vh;
+            box-sizing: border-box;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background-color: #fdfdfd;
+            transition: opacity 0.8s ease-in-out;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .photo-frame {
+            width: 75vw;
+            height: 75vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .photo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 0.5vw;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.10);
+            display: block;
+        }
+
         /* --- STRUKTUR TIL CENTRERING AF NEDTÆLLING --- */
         .nl-top {
             flex: 1;
@@ -418,6 +452,13 @@
         </div>
     </div>
 
+    <!-- FOTO VISNING (BAG KULISSERNE) -->
+    <div id="photo-container">
+        <div class="photo-frame">
+            <img alt="SPORT LIVE produktion" class="photo-img" id="photo-img">
+        </div>
+    </div>
+
     <script>
         const scriptURL = 'https://script.google.com/macros/s/AKfycbwDWxdFBq4WeKLBUZCXA5Ores39RPk4Miz0RXMy7SuvqNmxZMq-yv3-IhqcuPy8qFVG/exec';
         const container = document.getElementById('calendar-container');
@@ -426,44 +467,300 @@
         let produktioner = [];
         let globalTick = 0; 
         
-        // --- ROTATIONS- OG END-2-END STYRING ---
+        // --- ROTATIONS-, FOTO- OG END-2-END STYRING ---
+        const KALENDER_VISNING_MS = 300000;   // Kalender vises i 5 minutter mellem indslag
+        const NEDTAELLING_VISNING_MS = 20000; // Nedtællingsside vises i 20 sekunder
+        const FOTO_VISNING_MS = 10000;        // Fotoside vises i 10 sekunder
+        const FADE_TID_MS = 800;              // Matcher CSS transition: opacity 0.8s
+        const LIVE_EKSKLUSIV_FOER_START_MS = 2 * 60 * 60 * 1000; // Kun nedtælling fra 2 timer før live-start
+        const FOTOS_API_URLS = [
+            'https://api.github.com/repos/sportlivedk/produktioner/contents/Fotos',
+            'https://api.github.com/repos/sportlivedk/produktioner/contents/fotos'
+        ];
+        const FOTOS_RAW_BASE_URL = 'https://raw.githubusercontent.com/sportlivedk/produktioner/refs/heads/main/Fotos/';
+        const FOTOS_CACHE_KEY = 'sportlive_fotos_urls_v1';
+
         let isShowingCalendar = true;
+        let activeView = 'calendar'; // 'calendar', 'countdown' eller 'photo'
         let rotationTimeoutId = null;
         let fadeTimeoutId = null;
+        let naestePauseErFoto = false; // Skifter mellem false (nedtælling) og true (foto)
+        let pendingPhotoAttemptId = 0;
+
+        let fotoUrls = [];
+        let fotoKoe = [];
+        let sidstVisteFotoUrl = null;
+        let forudindlaestFoto = null; // { url, img }
+        let henterFotosPromise = null;
 
         let currentCountdownMode = 'live'; // 'live' eller 'e2e'
         let activeE2ETest = null;
         let isLockedForE2E = false;
         let e2eFreezeUntilMs = null;
 
-        // H1: Nedtælling vises KUN i juli-december (måned 6 eller mere)
+        // H1: Nedtælling og fotos vises KUN i juli-december (måned 6 eller mere)
         function skalViseNedtaellingPaaSkaerm() {
             return new Date().getMonth() >= 6;
         }
 
+        function blandArray(arr) {
+            const kopi = arr.slice();
+            for (let i = kopi.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const tmp = kopi[i];
+                kopi[i] = kopi[j];
+                kopi[j] = tmp;
+            }
+            return kopi;
+        }
+
+        function fyldOgBlandFotoKoe() {
+            if (fotoUrls.length === 0) {
+                fotoKoe = [];
+                return;
+            }
+            const blandet = blandArray(fotoUrls);
+            // Undgå at samme foto vises to gange i træk ved ny runde
+            if (blandet.length > 1 && blandet[0] === sidstVisteFotoUrl) {
+                const swapIdx = 1 + Math.floor(Math.random() * (blandet.length - 1));
+                const tmp = blandet[0];
+                blandet[0] = blandet[swapIdx];
+                blandet[swapIdx] = tmp;
+            }
+            fotoKoe = blandet;
+        }
+
+        function opdaterFotoPulje(nyeUrls) {
+            const rensede = Array.from(new Set((nyeUrls || []).filter(Boolean)));
+            if (rensede.length === 0) return;
+
+            const tidligereSet = new Set(fotoUrls);
+            const nytSet = new Set(rensede);
+            fotoUrls = rensede;
+
+            if (fotoKoe.length === 0) {
+                fyldOgBlandFotoKoe();
+            } else {
+                // Fjern eventuelt slettede fotos og indflet nye fotos tilfældigt i den igangværende kø
+                fotoKoe = fotoKoe.filter(u => nytSet.has(u));
+                const tilfoejede = rensede.filter(u => !tidligereSet.has(u));
+                tilfoejede.forEach(u => {
+                    const pos = Math.floor(Math.random() * (fotoKoe.length + 1));
+                    fotoKoe.splice(pos, 0, u);
+                });
+                if (fotoKoe.length === 0) {
+                    fyldOgBlandFotoKoe();
+                }
+            }
+
+            forudindlaesNaesteFoto();
+        }
+
+        function indlaesFotosFraCache() {
+            try {
+                const gemt = localStorage.getItem(FOTOS_CACHE_KEY);
+                if (gemt) {
+                    const parsed = JSON.parse(gemt);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        opdaterFotoPulje(parsed);
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function proevIndlaesBillede(url, timeoutMs) {
+            return new Promise((resolve) => {
+                if (!url) { resolve(null); return; }
+                const img = new Image();
+                let afgjort = false;
+                const timer = setTimeout(() => {
+                    if (!afgjort) {
+                        afgjort = true;
+                        img.onload = null;
+                        img.onerror = null;
+                        resolve(null);
+                    }
+                }, timeoutMs || 4500);
+
+                img.onload = () => {
+                    if (afgjort) return;
+                    const afslutOk = () => {
+                        if (!afgjort) {
+                            afgjort = true;
+                            clearTimeout(timer);
+                            resolve(img);
+                        }
+                    };
+                    if (typeof img.decode === 'function') {
+                        img.decode().then(afslutOk).catch(afslutOk);
+                    } else {
+                        afslutOk();
+                    }
+                };
+
+                img.onerror = () => {
+                    if (!afgjort) {
+                        afgjort = true;
+                        clearTimeout(timer);
+                        resolve(null);
+                    }
+                };
+
+                img.src = url;
+            });
+        }
+
+        async function findFotosSekventieltFallback() {
+            const fundne = [];
+            let missCount = 0;
+            for (let nr = 1; nr <= 200; nr++) {
+                const filnavn = String(nr).padStart(3, '0') + '.jpg';
+                const url = FOTOS_RAW_BASE_URL + filnavn;
+                const ok = await proevIndlaesBillede(url, 3000);
+                if (ok) {
+                    fundne.push(url);
+                    missCount = 0;
+                } else {
+                    missCount++;
+                    if (missCount >= 3) break;
+                }
+            }
+            return fundne;
+        }
+
+        async function hentFotoListe() {
+            if (henterFotosPromise) return henterFotosPromise;
+
+            henterFotosPromise = (async () => {
+                try {
+                    let items = null;
+                    for (let i = 0; i < FOTOS_API_URLS.length; i++) {
+                        const res = await fetch(FOTOS_API_URLS[i], { cache: 'no-cache' });
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (Array.isArray(data)) {
+                                items = data;
+                                break;
+                            }
+                        } else if (res.status !== 404) {
+                            break;
+                        }
+                    }
+
+                    if (items) {
+                        const urls = items
+                            .filter(item => item && item.type === 'file' && /\.(jpe?g|png|webp)$/i.test(item.name))
+                            .map(item => item.download_url || (FOTOS_RAW_BASE_URL + encodeURIComponent(item.name)));
+
+                        if (urls.length > 0) {
+                            try { localStorage.setItem(FOTOS_CACHE_KEY, JSON.stringify(urls)); } catch (e) {}
+                            opdaterFotoPulje(urls);
+                            return;
+                        }
+                    }
+                } catch (err) {
+                    console.warn('Kunne ikke hente fotoliste via GitHub API:', err);
+                }
+
+                // Fallback til nummererede filer 001.jpg, 002.jpg osv. hvis både API og cache er tomme
+                if (fotoUrls.length === 0) {
+                    const fallbackUrls = await findFotosSekventieltFallback();
+                    if (fallbackUrls.length > 0) {
+                        try { localStorage.setItem(FOTOS_CACHE_KEY, JSON.stringify(fallbackUrls)); } catch (e) {}
+                        opdaterFotoPulje(fallbackUrls);
+                    }
+                }
+            })();
+
+            try {
+                await henterFotosPromise;
+            } finally {
+                henterFotosPromise = null;
+            }
+        }
+
+        function traekNaesteFotoUrl() {
+            if (fotoUrls.length === 0) return null;
+            if (fotoKoe.length === 0) {
+                fyldOgBlandFotoKoe();
+            }
+            return fotoKoe.length > 0 ? fotoKoe.shift() : null;
+        }
+
+        function forudindlaesNaesteFoto() {
+            if (fotoUrls.length === 0) return;
+            if (fotoKoe.length === 0) {
+                fyldOgBlandFotoKoe();
+            }
+            const naesteUrl = fotoKoe[0];
+            if (!naesteUrl) return;
+            if (forudindlaestFoto && forudindlaestFoto.url === naesteUrl) return;
+
+            proevIndlaesBillede(naesteUrl, 8000).then((img) => {
+                if (img && fotoKoe[0] === naesteUrl) {
+                    forudindlaestFoto = { url: naesteUrl, img: img };
+                }
+            });
+        }
+
         function skiftTilNedtaellingVisuelt() {
+            pendingPhotoAttemptId++;
             const cal = document.getElementById('calendar-container');
             const nl = document.getElementById('next-live-container');
+            const photo = document.getElementById('photo-container');
             if (fadeTimeoutId) { clearTimeout(fadeTimeoutId); fadeTimeoutId = null; }
 
             cal.style.opacity = '0';
             cal.style.pointerEvents = 'none';
+            if (photo) {
+                photo.style.opacity = '0';
+                photo.style.pointerEvents = 'none';
+            }
 
             fadeTimeoutId = setTimeout(() => {
                 nl.style.opacity = '1';
                 nl.style.pointerEvents = 'auto';
-            }, 800);
+            }, FADE_TID_MS);
 
             isShowingCalendar = false;
+            activeView = 'countdown';
+        }
+
+        function skiftTilFotoVisuelt() {
+            const cal = document.getElementById('calendar-container');
+            const nl = document.getElementById('next-live-container');
+            const photo = document.getElementById('photo-container');
+            if (fadeTimeoutId) { clearTimeout(fadeTimeoutId); fadeTimeoutId = null; }
+
+            cal.style.opacity = '0';
+            cal.style.pointerEvents = 'none';
+            nl.style.opacity = '0';
+            nl.style.pointerEvents = 'none';
+
+            fadeTimeoutId = setTimeout(() => {
+                if (photo) {
+                    photo.style.opacity = '1';
+                    photo.style.pointerEvents = 'auto';
+                }
+            }, FADE_TID_MS);
+
+            isShowingCalendar = false;
+            activeView = 'photo';
         }
 
         function skiftTilKalenderVisuelt(onFadeOutDone) {
+            pendingPhotoAttemptId++;
             const cal = document.getElementById('calendar-container');
             const nl = document.getElementById('next-live-container');
+            const photo = document.getElementById('photo-container');
             if (fadeTimeoutId) { clearTimeout(fadeTimeoutId); fadeTimeoutId = null; }
 
             nl.style.opacity = '0';
             nl.style.pointerEvents = 'none';
+            if (photo) {
+                photo.style.opacity = '0';
+                photo.style.pointerEvents = 'none';
+            }
 
             fadeTimeoutId = setTimeout(() => {
                 cal.style.opacity = '1';
@@ -471,9 +768,111 @@
                 if (typeof onFadeOutDone === 'function') {
                     onFadeOutDone();
                 }
-            }, 800);
+            }, FADE_TID_MS);
 
             isShowingCalendar = true;
+            activeView = 'calendar';
+        }
+
+        function skalKunViseNedtaellingNu(now) {
+            // 1. End-2-end test inden for 30 minutter før start (eller låst i de sidste 2 min / frys)
+            if (isLockedForE2E || e2eFreezeUntilMs !== null) return true;
+            if (currentCountdownMode === 'e2e' && activeE2ETest) return true;
+
+            // 2. Live-transmission inden for 2 timer før start eller under selve udsendelsen (SENDER NU)
+            if (nextProgramDateObj) {
+                const diffTilStartMs = nextProgramDateObj.getTime() - now.getTime();
+                const ikkeSlutEndnu = (!nextProgramEndDateObj || now <= nextProgramEndDateObj);
+                if (diffTilStartMs <= LIVE_EKSKLUSIV_FOER_START_MS && ikkeSlutEndnu) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        function visKunNedtaellingNu() {
+            if (rotationTimeoutId) { clearTimeout(rotationTimeoutId); rotationTimeoutId = null; }
+            naestePauseErFoto = true; // Næste frie 5-minutters visning bliver et foto
+            forudindlaesNaesteFoto();
+            skiftTilNedtaellingVisuelt();
+            rotationTimeoutId = setTimeout(visKalenderSkaerm, NEDTAELLING_VISNING_MS);
+        }
+
+        async function visFotoNu() {
+            const attemptId = ++pendingPhotoAttemptId;
+            if (rotationTimeoutId) { clearTimeout(rotationTimeoutId); rotationTimeoutId = null; }
+
+            if (fotoUrls.length === 0) {
+                await hentFotoListe();
+            }
+
+            if (attemptId !== pendingPhotoAttemptId || isLockedForE2E || !skalViseNedtaellingPaaSkaerm()) {
+                return;
+            }
+
+            if (fotoUrls.length === 0) {
+                visKunNedtaellingNu();
+                return;
+            }
+
+            let valgtUrl = null;
+            let klarImg = null;
+            const maxForsoeg = Math.min(2, fotoUrls.length);
+
+            for (let forsoeg = 0; forsoeg < maxForsoeg; forsoeg++) {
+                const kandidatUrl = traekNaesteFotoUrl();
+                if (!kandidatUrl) break;
+
+                if (forudindlaestFoto && forudindlaestFoto.url === kandidatUrl && forudindlaestFoto.img) {
+                    valgtUrl = kandidatUrl;
+                    klarImg = forudindlaestFoto.img;
+                    forudindlaestFoto = null;
+                    break;
+                }
+
+                const indlaest = await proevIndlaesBillede(kandidatUrl, 4500);
+                if (attemptId !== pendingPhotoAttemptId || isLockedForE2E || !skalViseNedtaellingPaaSkaerm()) {
+                    return;
+                }
+                if (indlaest) {
+                    valgtUrl = kandidatUrl;
+                    klarImg = indlaest;
+                    break;
+                }
+            }
+
+            if (!valgtUrl || !klarImg) {
+                visKunNedtaellingNu();
+                return;
+            }
+
+            const photoImgEl = document.getElementById('photo-img');
+            const photoContainer = document.getElementById('photo-container');
+            if (!photoImgEl || !photoContainer) {
+                visKunNedtaellingNu();
+                return;
+            }
+
+            sidstVisteFotoUrl = valgtUrl;
+            naestePauseErFoto = false; // Næste 5-minutters visning bliver nedtællingssiden
+            forudindlaesNaesteFoto();
+
+            if (activeView === 'photo') {
+                if (fadeTimeoutId) { clearTimeout(fadeTimeoutId); fadeTimeoutId = null; }
+                photoContainer.style.opacity = '0';
+                photoContainer.style.pointerEvents = 'none';
+                fadeTimeoutId = setTimeout(() => {
+                    photoImgEl.src = valgtUrl;
+                    photoContainer.style.opacity = '1';
+                    photoContainer.style.pointerEvents = 'auto';
+                }, FADE_TID_MS);
+            } else {
+                photoImgEl.src = valgtUrl;
+                skiftTilFotoVisuelt();
+            }
+
+            rotationTimeoutId = setTimeout(visKalenderSkaerm, FADE_TID_MS + FOTO_VISNING_MS);
         }
 
         function visNedtaellingSkaerm() {
@@ -483,7 +882,7 @@
                 if (!isShowingCalendar) {
                     skiftTilKalenderVisuelt();
                 }
-                rotationTimeoutId = setTimeout(visNedtaellingSkaerm, 300000);
+                rotationTimeoutId = setTimeout(visNedtaellingSkaerm, KALENDER_VISNING_MS);
                 return;
             }
 
@@ -493,8 +892,12 @@
             // Hvis vi allerede er låst i de sidste 2 minutter før en End-2-end test, styrer tickCountdown resten
             if (isLockedForE2E) return;
 
-            skiftTilNedtaellingVisuelt();
-            rotationTimeoutId = setTimeout(visKalenderSkaerm, 20000); // Vises i 20 sekunder
+            const now = new Date();
+            if (!skalKunViseNedtaellingNu(now) && naestePauseErFoto && fotoUrls.length > 0) {
+                visFotoNu();
+            } else {
+                visKunNedtaellingNu();
+            }
         }
 
         function visKalenderSkaerm() {
@@ -507,7 +910,7 @@
                 }
             });
 
-            rotationTimeoutId = setTimeout(visNedtaellingSkaerm, 300000); // Kalender vises i 5 minutter
+            rotationTimeoutId = setTimeout(visNedtaellingSkaerm, KALENDER_VISNING_MS); // Kalender vises i 5 minutter
         }
         
         // --- SKUDSIKKER DATO- OG TIDS-LOGIK ---
@@ -962,7 +1365,7 @@
                     isLockedForE2E = false;
                     e2eFreezeUntilMs = null;
                     activeE2ETest = null;
-                    skiftTilKalenderVisuelt();
+                    visKalenderSkaerm();
                 }
                 return;
             }
@@ -982,7 +1385,7 @@
                             document.getElementById('nl-header').textContent = "End-2-end test starter om";
                             opdaterBundTekster(upcomingE2E.program);
                         }
-                        if (isShowingCalendar) {
+                        if (activeView !== 'countdown') {
                             skiftTilNedtaellingVisuelt();
                         }
                     }
@@ -1382,14 +1785,35 @@
             });
         }
 
+        // Hurtige test-genveje på tastaturet (F = vis foto i 10s, N = vis nedtælling i 20s, K/Esc = vis kalender)
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+            if (!skalViseNedtaellingPaaSkaerm() || isLockedForE2E) return;
+
+            const tast = (e.key || '').toLowerCase();
+            if (tast === 'f') {
+                visFotoNu();
+            } else if (tast === 'n') {
+                opdaterNedtaellingsMaal();
+                tickCountdown();
+                if (!isLockedForE2E) visKunNedtaellingNu();
+            } else if (tast === 'k' || tast === 'escape') {
+                visKalenderSkaerm();
+            }
+        });
+
         // KICK-OFF
+        indlaesFotosFraCache();
+        hentFotoListe();
+        setInterval(hentFotoListe, 3600000); // Tjek for nye fotos i Fotos-mappen én gang i timen
+
         fetchProductionData();
         setInterval(fetchProductionData, 1200000); 
         setInterval(opdaterAnimationer, 7000);
         setInterval(tickCountdown, 1000); 
         
         // Start 5-minutters rotations-timeren (skalViseNedtaellingPaaSkaerm styrer løbende hvilket halvår der er aktivt)
-        rotationTimeoutId = setTimeout(visNedtaellingSkaerm, 300000);
+        rotationTimeoutId = setTimeout(visNedtaellingSkaerm, KALENDER_VISNING_MS);
 
     </script>
 </body>
