@@ -1559,7 +1559,7 @@ async function aabenTechModal(event, rowId) {
     
     document.getElementById('TechBackupIP').value = program["BACKUP SRT IP"] || '';
     document.getElementById('TechBackupPort').value = program["BACKUP SRT Port"] || '';
-    document.getElementById('TechBackupPass').value = program["BACKUP SRT Passphrase"] || '';
+    document.getElementById('TechBackupPass').value = program["BACKUP Passphrase"] || '';
     document.getElementById('TechBackupStreamID').value = program["BACKUP Stream ID"] || '';
     
     document.getElementById('TechSrtListener').checked = (program["SRT Listener"] === "X");
