@@ -2545,9 +2545,9 @@ function tegnTabel(programmer) {
         let overlapHTML = '';
         if (program._harOverlap) {
             if (program._overlapType === 'yellow') {
-                overlapHTML = `<span class="overlap-indicator-yellow" title="Dette program overlapper potentielt med et andet program på dagen!"></span>`;
+                overlapHTML = `<span class="overlap-indicator-yellow" title="Potentielt overlap med et andet program på dagen!"></span>`;
             } else {
-                overlapHTML = `<span class="overlap-indicator" title="Dette program overlapper kritisk med et andet program på dagen!"></span>`;
+                overlapHTML = `<span class="overlap-indicator" title="Kritisk overlap med et andet program på dagen!"></span>`;
             }
         }
         
