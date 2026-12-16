@@ -2139,7 +2139,10 @@ function tegnTabel(programmer) {
     dImorgen.setDate(dImorgen.getDate() + 1);
     const imorgenStr = dImorgen.getFullYear() + "-" + String(dImorgen.getMonth() + 1).padStart(2, '0') + "-" + String(dImorgen.getDate()).padStart(2, '0');
 
-    // --- OVERLAP BEREGNING START ---
+   // --- OVERLAP BEREGNING START ---
+    const OB_TRANSPORT_MARGIN_MIN = 60; // Minimum 1 times transport fra sluttid til næste start ved forskellige lokationer
+    const alleObUnits = ["OB", "OB 7", "OB 9", "OB 7+9", "MINITECH", "NOWTEK OB1", "NOWTEK OB2", "SAM OB"];
+
     function parseToMinutes(tStr) {
         if (!tStr || tStr === '-' || String(tStr).trim() === '') return null;
         let str = String(tStr).trim();
@@ -2157,10 +2160,21 @@ function tegnTabel(programmer) {
         return null;
     }
 
+    function normaliserObLokation(lok) {
+        return String(lok || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function erUkendtObLokation(normLok) {
+        return (normLok === '' || normLok === '-' || normLok === 'tba' || normLok === 'tbc');
+    }
+
     // Nulstil overlap-status og farve for alle programmer for en sikkerheds skyld
     programmer.forEach(p => {
         p._harOverlap = false;
         p._overlapType = ''; // Kan være 'red' eller 'yellow'
+        p._yellowTbc = false;
+        p._yellowLok = false;
+        p._yellowTooltip = '';
     });
 
     // Grupper programmer pr. dato, så vi kun sammenligner programmer på samme dag (ignorer End-2-end tests)
@@ -2194,46 +2208,72 @@ function tegnTabel(programmer) {
                         let calcSlutA = slutA < startA ? slutA + 24 * 60 : slutA;
                         let calcSlutB = slutB < startB ? slutB + 24 * 60 : slutB;
 
-                        // Tjekker om programmerne overlapper tidsmæssigt
-                        if (startA < calcSlutB && startB < calcSlutA) {
-                            
-                            // Hent Kanal og Unit, og gør teksten stor for at undgå slåfejl
-                            let kanalA = String(pA["Kanal"] || "").trim().toUpperCase();
-                            let kanalB = String(pB["Kanal"] || "").trim().toUpperCase();
-                            let unitA = String(pA["Unit"] || "").trim().toUpperCase();
-                            let unitB = String(pB["Unit"] || "").trim().toUpperCase();
+                        // Direkte tidsmæssigt overlap uden margin (til kanal og bokse)
+                        let direkteOverlap = (startA < calcSlutB && startB < calcSlutA);
 
-                            // SCENARIE 1: Overlap, og begge er SPORT LIVE
-                            let rule1 = (kanalA === "SPORT LIVE" && kanalB === "SPORT LIVE");
+                        // Hent Kanal og Unit, og gør teksten stor for at undgå slåfejl
+                        let kanalA = String(pA["Kanal"] || "").trim().toUpperCase();
+                        let kanalB = String(pB["Kanal"] || "").trim().toUpperCase();
+                        let unitA = String(pA["Unit"] || "").trim().toUpperCase();
+                        let unitB = String(pB["Unit"] || "").trim().toUpperCase();
 
-                            // SCENARIE 2: Overlap, og begge har samme Unit - ignorer tomme units, samt "BOKS" og "OB"
-                            let rule2 = (unitA !== "" && unitA !== "BOKS" && unitA !== "OB" && unitA === unitB);
+                        // SCENARIE 1: Direkte overlap, og begge er SPORT LIVE
+                        let rule1 = direkteOverlap && (kanalA === "SPORT LIVE" && kanalB === "SPORT LIVE");
 
-                            // SCENARIE 3: Overlap, og den ene er BOKS 1 og den anden er BOKS 3 (eller omvendt)
-                            let rule3 = (unitA === "BOKS 1" || unitA === "BOKS 3") && (unitB === "BOKS 1" || unitB === "BOKS 3");
+                        // SCENARIE 2: Direkte overlap på samme interne Unit (ignorer tomme units, "BOKS" samt OB-enheder)
+                        let rule2 = direkteOverlap && (unitA !== "" && unitA !== "BOKS" && !alleObUnits.includes(unitA) && unitA === unitB);
 
-                            // SCENARIE 4: Overlap på OB 7 eller OB 9 - inkl. når vognen indgår i OB 7+9
-                            let delerOb7 = (unitA === "OB 7" || unitA === "OB 7+9") && (unitB === "OB 7" || unitB === "OB 7+9");
-                            let delerOb9 = (unitA === "OB 9" || unitA === "OB 7+9") && (unitB === "OB 9" || unitB === "OB 7+9");
-                            let rule4 = delerOb7 || delerOb9;
+                        // SCENARIE 3: Direkte overlap, og den ene er BOKS 1 og den anden er BOKS 3 (eller omvendt)
+                        let rule3 = direkteOverlap && ((unitA === "BOKS 1" || unitA === "BOKS 3") && (unitB === "BOKS 1" || unitB === "BOKS 3"));
 
-                            // Hvis bare ét af scenarierne er opfyldt, er der et overlap
-                            if (rule1 || rule2 || rule3 || rule4) {
-                                pA._harOverlap = true;
-                                pB._harOverlap = true;
+                        // SCENARIE 4: Egne OB-vogne (OB 7, OB 9 og OB 7+9) med 1 times transportmargin ved forskellige/ukendte lokationer
+                        let delerOb7 = (unitA === "OB 7" || unitA === "OB 7+9") && (unitB === "OB 7" || unitB === "OB 7+9");
+                        let delerOb9 = (unitA === "OB 9" || unitA === "OB 7+9") && (unitB === "OB 9" || unitB === "OB 7+9");
+                        let delerEgenObVogn = (delerOb7 || delerOb9);
 
-                                // Tjekker om et (eller begge) af de to programmer er TBC
-                                let pA_TBC = (pA["TBC"] && String(pA["TBC"]).toUpperCase() === 'X');
-                                let pB_TBC = (pB["TBC"] && String(pB["TBC"]).toUpperCase() === 'X');
+                        // Lægger 60 minutter oven i sluttidspunktet, så der kræves mindst 1 times transport til næste start
+                        let obTidsOverlap = (startA < (calcSlutB + OB_TRANSPORT_MARGIN_MIN) && startB < (calcSlutA + OB_TRANSPORT_MARGIN_MIN));
 
-                                if (pA_TBC || pB_TBC) {
-                                    // Sæt farven til gul, MEDMINDRE programmet allerede har en rød advarsel
-                                    if (pA._overlapType !== 'red') pA._overlapType = 'yellow';
-                                    if (pB._overlapType !== 'red') pB._overlapType = 'yellow';
-                                } else {
-                                    // Hvis ingen af dem er TBC, er overlappet garanteret (Rød)
-                                    pA._overlapType = 'red';
-                                    pB._overlapType = 'red';
+                        let lokA = normaliserObLokation(pA["Lokation"]);
+                        let lokB = normaliserObLokation(pB["Lokation"]);
+                        let ukendtObLokation = (erUkendtObLokation(lokA) || erUkendtObLokation(lokB));
+                        let identiskKendtLokation = (!ukendtObLokation && lokA === lokB);
+
+                        let rule4 = (delerEgenObVogn && obTidsOverlap && !identiskKendtLokation);
+
+                        let standardOverlap = (rule1 || rule2 || rule3);
+                        let obOverlap = rule4;
+
+                        // Hvis bare ét af scenarierne er opfyldt, er der et overlap
+                        if (standardOverlap || obOverlap) {
+                            pA._harOverlap = true;
+                            pB._harOverlap = true;
+
+                            // Tjekker om et (eller begge) af de to programmer er TBC
+                            let pA_TBC = (pA["TBC"] && String(pA["TBC"]).toUpperCase() === 'X');
+                            let pB_TBC = (pB["TBC"] && String(pB["TBC"]).toUpperCase() === 'X');
+                            let harTbc = (pA_TBC || pB_TBC);
+
+                            // Garanteret (rødt) overlap hvis en standardregel er opfyldt uden TBC,
+                            // eller hvis OB-reglen er opfyldt uden TBC med to kendte, forskellige lokationer
+                            let garanteretStandard = (standardOverlap && !harTbc);
+                            let garanteretOb = (obOverlap && !harTbc && !ukendtObLokation);
+
+                            if (garanteretStandard || garanteretOb) {
+                                pA._overlapType = 'red';
+                                pB._overlapType = 'red';
+                            } else {
+                                // Sæt farven til gul (muligt overlap), MEDMINDRE programmet allerede har en rød advarsel
+                                if (pA._overlapType !== 'red') pA._overlapType = 'yellow';
+                                if (pB._overlapType !== 'red') pB._overlapType = 'yellow';
+
+                                if (harTbc) {
+                                    pA._yellowTbc = true;
+                                    pB._yellowTbc = true;
+                                }
+                                if (obOverlap && ukendtObLokation) {
+                                    pA._yellowLok = true;
+                                    pB._yellowLok = true;
                                 }
                             }
                         }
@@ -2242,6 +2282,18 @@ function tegnTabel(programmer) {
             }
         }
     }
+
+    programmer.forEach(p => {
+        if (p._overlapType === 'yellow') {
+            if (p._yellowTbc && p._yellowLok) {
+                p._yellowTooltip = 'Dette program overlapper potentielt med et andet program på dagen (TBC / lokation TBA)!';
+            } else if (p._yellowLok) {
+                p._yellowTooltip = 'Dette program har et muligt OB-overlap med et andet program på dagen (lokation mangler/TBA)!';
+            } else {
+                p._yellowTooltip = 'Dette program overlapper potentielt med et andet program på dagen (TBC)!';
+            }
+        }
+    });
     // --- OVERLAP BEREGNING SLUT ---
 
     let forrigeDatoFormat = '';
@@ -2493,7 +2545,8 @@ function tegnTabel(programmer) {
         let overlapHTML = '';
         if (program._harOverlap) {
             if (program._overlapType === 'yellow') {
-                overlapHTML = `<span class="overlap-indicator-yellow" title="Dette program overlapper potentielt med et andet program på dagen (TBC)!"></span>`;
+                const yellowTitle = program._yellowTooltip || "Dette program overlapper potentielt med et andet program på dagen (TBC)!";
+                overlapHTML = `<span class="overlap-indicator-yellow" title="${yellowTitle}"></span>`;
             } else {
                 overlapHTML = `<span class="overlap-indicator" title="Dette program overlapper kritisk med et andet program på dagen!"></span>`;
             }
