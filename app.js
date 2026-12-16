@@ -2212,8 +2212,13 @@ function tegnTabel(programmer) {
                             // SCENARIE 3: Overlap, og den ene er BOKS 1 og den anden er BOKS 3 (eller omvendt)
                             let rule3 = (unitA === "BOKS 1" || unitA === "BOKS 3") && (unitB === "BOKS 1" || unitB === "BOKS 3");
 
+                            // SCENARIE 4: Overlap på OB 7 eller OB 9 - inkl. når vognen indgår i OB 7+9
+                            let delerOb7 = (unitA === "OB 7" || unitA === "OB 7+9") && (unitB === "OB 7" || unitB === "OB 7+9");
+                            let delerOb9 = (unitA === "OB 9" || unitA === "OB 7+9") && (unitB === "OB 9" || unitB === "OB 7+9");
+                            let rule4 = delerOb7 || delerOb9;
+
                             // Hvis bare ét af scenarierne er opfyldt, er der et overlap
-                            if (rule1 || rule2 || rule3) {
+                            if (rule1 || rule2 || rule3 || rule4) {
                                 pA._harOverlap = true;
                                 pB._harOverlap = true;
 
