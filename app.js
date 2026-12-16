@@ -2541,12 +2541,11 @@ function tegnTabel(programmer) {
         trMain.className = 'main-row';
         trMain.onclick = function(e) { toggleDetailsFromRow(e, this); };
         
-        // Lav HTML for den røde/gule firkant, HVIS programmet har et overlap
+       // Lav HTML for den røde/gule firkant, HVIS programmet har et overlap
         let overlapHTML = '';
         if (program._harOverlap) {
             if (program._overlapType === 'yellow') {
-                const yellowTitle = program._yellowTooltip || "Dette program overlapper potentielt med et andet program på dagen (TBC)!";
-                overlapHTML = `<span class="overlap-indicator-yellow" title="${yellowTitle}"></span>`;
+                overlapHTML = `<span class="overlap-indicator-yellow" title="Dette program overlapper potentielt med et andet program på dagen!"></span>`;
             } else {
                 overlapHTML = `<span class="overlap-indicator" title="Dette program overlapper kritisk med et andet program på dagen!"></span>`;
             }
