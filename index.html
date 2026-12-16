@@ -35,6 +35,15 @@
             <div id="loginLoader" class="login-loader">Validerer login...</div>
         </div>
     </div>
+    <script>
+        try {
+            if (!localStorage.getItem('sportlive_user') || !localStorage.getItem('sportlive_role')) {
+                document.getElementById('loginOverlay').style.display = 'flex';
+            }
+        } catch (e) {
+            document.getElementById('loginOverlay').style.display = 'flex';
+        }
+    </script>
 
     <div class="top-section">
         <div class="header">
