@@ -15,7 +15,8 @@ let brugerRolle = "";
 let aktuelBruger = "";
 let aktueltNavn = ""; 
 let aktuelPassLen = 8; 
-let aktuelNotifikation = false; 
+let aktuelNotifikation = false;
+let aktuelNotifMode = "none"; // "none", "mine" eller "all"
 
 let formInitialState = ""; 
 let techFormInitialState = ""; 
@@ -380,12 +381,22 @@ async function logInd() {
             aktuelBruger = user;
             aktueltNavn = result.navn || user; 
             aktuelPassLen = result.passLength || 8; 
-            aktuelNotifikation = (result.notifikation === "X"); 
+            if (result.notifMode === "all" || result.notifMode === "mine" || result.notifMode === "none") {
+                aktuelNotifMode = result.notifMode;
+            } else if (result.notifikation === "X") {
+                aktuelNotifMode = "all";
+            } else if (result.notifikation2 === "X") {
+                aktuelNotifMode = "mine";
+            } else {
+                aktuelNotifMode = "none";
+            }
+            aktuelNotifikation = (aktuelNotifMode === "all");
             
             localStorage.setItem('sportlive_user', aktuelBruger);
             localStorage.setItem('sportlive_role', brugerRolle);
             localStorage.setItem('sportlive_navn', aktueltNavn);
             localStorage.setItem('sportlive_passlen', aktuelPassLen); 
+            localStorage.setItem('sportlive_notif_mode', aktuelNotifMode);
             localStorage.setItem('sportlive_notif', aktuelNotifikation ? "true" : "false"); 
             
             afslutLogin();
@@ -423,12 +434,14 @@ function logUd(event) {
     localStorage.removeItem('sportlive_navn'); 
     localStorage.removeItem('sportlive_passlen'); 
     localStorage.removeItem('sportlive_notif'); 
+    localStorage.removeItem('sportlive_notif_mode'); 
     
     brugerRolle = "";
     aktuelBruger = "";
     aktueltNavn = "";
     aktuelPassLen = 8;
     aktuelNotifikation = false;
+    aktuelNotifMode = "none";
     visKunMineVagter = false;
     
     alleProgrammerGlobal = [];
@@ -445,6 +458,17 @@ function logUd(event) {
     document.getElementById('loginUsername').focus();
 }
 
+function saetValgtProfilNotifMode(mode) {
+    const gyldig = (mode === 'all' || mode === 'mine') ? mode : 'none';
+    const radio = document.querySelector(`input[name="profileNotifMode"][value="${gyldig}"]`);
+    if (radio) radio.checked = true;
+}
+
+function hentValgtProfilNotifMode() {
+    const valgt = document.querySelector('input[name="profileNotifMode"]:checked');
+    return valgt ? valgt.value : 'none';
+}
+
 function aabenProfil(e) {
     if(e) e.preventDefault();
     
@@ -458,25 +482,27 @@ function aabenProfil(e) {
     let pLen = localStorage.getItem('sportlive_passlen') || 8;
     document.getElementById('profilePasswordText').textContent = "*".repeat(pLen);
     
-    document.getElementById('profileNotifCheckbox').checked = aktuelNotifikation;
+    saetValgtProfilNotifMode(aktuelNotifMode);
     
     document.getElementById('profileModal').style.display = 'flex';
 }
 
 function gemProfil() {
-    const cb = document.getElementById('profileNotifCheckbox');
+    const valgtMode = hentValgtProfilNotifMode();
     
-    if (cb && cb.checked !== aktuelNotifikation) {
-        const nyStatus = cb.checked;
-        aktuelNotifikation = nyStatus;
-        localStorage.setItem('sportlive_notif', nyStatus ? "true" : "false");
+    if (valgtMode !== aktuelNotifMode) {
+        aktuelNotifMode = valgtMode;
+        aktuelNotifikation = (valgtMode === "all");
+        localStorage.setItem('sportlive_notif_mode', aktuelNotifMode);
+        localStorage.setItem('sportlive_notif', aktuelNotifikation ? "true" : "false");
         
         fetch(scriptURL, {
             method: 'POST',
             body: JSON.stringify({ 
                 action: "update_notification", 
                 username: aktuelBruger,
-                wants_notification: nyStatus
+                notif_mode: valgtMode,
+                wants_notification: (valgtMode === "all")
             }),
             headers: { 'Content-Type': 'text/plain;charset=utf-8' }
         }).catch(e => console.error("Fejl ved baggrundsopdatering:", e));
@@ -486,11 +512,10 @@ function gemProfil() {
 }
 
 async function forsogLukProfil() {
-    const cb = document.getElementById('profileNotifCheckbox');
-    if (cb && cb.checked !== aktuelNotifikation) {
+    if (hentValgtProfilNotifMode() !== aktuelNotifMode) {
         const bekræft = await visCustomDialog("Er du sikker på, at du vil afslutte uden at gemme?\n\nEventuelle ugemte indtastninger vil gå tabt.", "confirm");
         if (bekræft) {
-            cb.checked = aktuelNotifikation;
+            saetValgtProfilNotifMode(aktuelNotifMode);
             document.getElementById('profileModal').style.display = 'none';
         }
     } else {
@@ -1058,7 +1083,7 @@ async function loadProgrammer(silent = false) {
     }
     
     try {
-        const getUrl = scriptURL + "?action=getdata";
+        const getUrl = scriptURL + "?action=getdata" + (aktuelBruger ? "&user=" + encodeURIComponent(aktuelBruger) : "");
         const response = await fetch(getUrl);
         const jsonData = await response.json();
         
@@ -1129,6 +1154,17 @@ async function loadProgrammer(silent = false) {
         aftalteVagterGlobal = jsonData.aftalteVagter || {};
         sendteVagtplanerGlobal = jsonData.sendteVagtplaner || [];        
         renderMcrVagter(jsonData.mcrVagter);
+
+        if (jsonData.brugerNotifMode === "all" || jsonData.brugerNotifMode === "mine" || jsonData.brugerNotifMode === "none") {
+            const profilEl = document.getElementById('profileModal');
+            const profilAaben = (profilEl && profilEl.style.display === 'flex');
+            if (!profilAaben) {
+                aktuelNotifMode = jsonData.brugerNotifMode;
+                aktuelNotifikation = (aktuelNotifMode === "all");
+                localStorage.setItem('sportlive_notif_mode', aktuelNotifMode);
+                localStorage.setItem('sportlive_notif', aktuelNotifikation ? "true" : "false");
+            }
+        }
 
         opdaterFiltreUI();
         opdaterVisning();
@@ -2004,10 +2040,11 @@ async function kopierProgram(rowId) {
     });
     updateSignalHeader();
 
-    document.getElementById('Producer').value = program["Producer"] || '';
-    document.getElementById('Kommentator').value = program["Kommentator"] || '';
-    document.getElementById('Ekspert').value = program["Ekspert"] || '';
-    document.getElementById('Reporter').value = program["Reporter"] || '';
+    // Personale kopieres ikke med over på det nye program
+    document.getElementById('Producer').value = '';
+    document.getElementById('Kommentator').value = '';
+    document.getElementById('Ekspert').value = '';
+    document.getElementById('Reporter').value = '';
 
     document.getElementById('Noter').value = program["Link / Noter"] || '';
     document.getElementById('TBC').checked = (program["TBC"] && String(program["TBC"]).toUpperCase() === 'X');
@@ -3841,6 +3878,7 @@ window.onload = function() {
     const gemtRolle = localStorage.getItem('sportlive_role');
     const gemtNavn = localStorage.getItem('sportlive_navn');
     const gemtPassLen = localStorage.getItem('sportlive_passlen');
+    const gemtNotifMode = localStorage.getItem('sportlive_notif_mode');
     const gemtNotif = localStorage.getItem('sportlive_notif'); 
     
     if (gemtBruger && gemtRolle) {
@@ -3848,7 +3886,12 @@ window.onload = function() {
         brugerRolle = gemtRolle;
         aktueltNavn = gemtNavn || gemtBruger;
         aktuelPassLen = gemtPassLen || 8;
-        aktuelNotifikation = (gemtNotif === "true"); 
+        if (gemtNotifMode === "all" || gemtNotifMode === "mine" || gemtNotifMode === "none") {
+            aktuelNotifMode = gemtNotifMode;
+        } else {
+            aktuelNotifMode = (gemtNotif === "true") ? "all" : "none";
+        }
+        aktuelNotifikation = (aktuelNotifMode === "all"); 
         afslutLogin();
 
         if (autoReloadScrollTop !== null && autoReloadScrollTop > 0) {

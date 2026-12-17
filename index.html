@@ -155,7 +155,7 @@
     </div>
 
     <div id="profileModal" class="modal" style="display: none; align-items: center; justify-content: center;">
-        <div class="modal-content" style="max-width: 400px; margin: auto;">
+        <div class="modal-content" style="max-width: 420px; margin: auto;">
             <span class="close" onclick="forsogLukProfil()">&times;</span>
             
             <div id="profileView" style="text-align: left;">
@@ -172,9 +172,20 @@
                 
                 <a href="#" onclick="visSkiftAdgangskode(event)" style="display: block; margin-bottom: 15px; color: #dc3545; font-size: 14px; font-weight: bold; text-decoration: none;">Klik her for at ændre din adgangskode</a>
 
-                <div style="margin: 15px 0 25px 0; display: flex; align-items: center; gap: 10px;">
-                    <input type="checkbox" id="profileNotifCheckbox" class="custom-cb">
-                    <label for="profileNotifCheckbox" style="font-size: 14px; font-weight: 500; color: #000000; cursor: pointer; user-select: none;">Send mig e-mails om vigtige opdateringer</label>
+                <div style="margin-top: 18px; margin-bottom: 10px; font-size: 14px; color: #666;">E-mailnotifikationer</div>
+                <div style="margin: 0 0 25px 0; display: flex; flex-direction: column; gap: 10px;">
+                    <label for="profileNotifNone" style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; color: #000000; cursor: pointer; user-select: none;">
+                        <input type="radio" name="profileNotifMode" id="profileNotifNone" value="none" class="custom-radio">
+                        <span>Ingen e-mails</span>
+                    </label>
+                    <label for="profileNotifMine" style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; color: #000000; cursor: pointer; user-select: none;">
+                        <input type="radio" name="profileNotifMode" id="profileNotifMine" value="mine" class="custom-radio">
+                        <span>Send mig kun e-mails om mine egne vagter</span>
+                    </label>
+                    <label for="profileNotifAll" style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; color: #000000; cursor: pointer; user-select: none;">
+                        <input type="radio" name="profileNotifMode" id="profileNotifAll" value="all" class="custom-radio">
+                        <span>Send mig e-mails om alle vigtige opdateringer</span>
+                    </label>
                 </div>
                 
                 <button class="btn" style="width: 100%; background-color: #0056b3;" onclick="gemProfil()">Gem</button>
