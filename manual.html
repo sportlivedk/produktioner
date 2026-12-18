@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SPORT LIVE | Brugerguide – Produktionsdatabase</title>
+    <title>SPORT LIVE | Produktionsdatabase – brugerguide</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <style>
         :root {
@@ -362,9 +362,9 @@
 
         .role-pill-btn {
             font-family: inherit;
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 600;
-            padding: 5px 9px;
+            padding: 5px 8px;
             border-radius: 5px;
             border: 1px solid #cbd5e1;
             background: #ffffff;
@@ -896,7 +896,7 @@
                 <img src="logo.png" alt="SPORT LIVE" class="brand-logo-img" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='inline-block';">
                 <span id="logoFallback" class="brand-logo-fallback">SPORT LIVE</span>
                 <div class="brand-title-wrap">
-                    <h1 class="brand-title">Produktionsdatabase – Brugerguide</h1>
+                    <h1 class="brand-title">Produktionsdatabase – brugerguide</h1>
                     <p class="brand-subtitle">Vejledning i funktioner, filtre, bemanding og automatikker</p>
                 </div>
             </div>
@@ -936,9 +936,9 @@
                 <p class="sidebar-heading">Fremhæv efter rolle</p>
                 <div class="role-pills">
                     <button type="button" class="role-pill-btn active" data-role="all">Alle</button>
-                    <button type="button" class="role-pill-btn" data-role="laeser">Læser</button>
-                    <button type="button" class="role-pill-btn" data-role="admin">Admin</button>
-                    <button type="button" class="role-pill-btn" data-role="superadmin">Superadmin</button>
+                    <button type="button" class="role-pill-btn" data-role="laeser">Standardbruger</button>
+                    <button type="button" class="role-pill-btn" data-role="admin">Administrator</button>
+                    <button type="button" class="role-pill-btn" data-role="superadmin">Superadministrator</button>
                 </div>
             </div>
         </aside>
@@ -1026,9 +1026,9 @@
                         <thead>
                             <tr>
                                 <th>Funktion / Handling</th>
-                                <th>Læser</th>
-                                <th>Admin</th>
-                                <th>Superadmin</th>
+                                <th>Standardbruger</th>
+                                <th>Administrator</th>
+                                <th>Superadministrator</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -1074,7 +1074,7 @@
 
                 <h4>Profilvinduet (øverst til højre på computer)</h4>
                 <ul>
-                    <li><strong>Overblik over Navn, Rolle og Brugernavn:</strong> Øverst i profilvinduet kan du altid se dit registrerede navn, din tildelte <strong>Rolle</strong> i systemet (<em>Læser</em>, <em>Admin</em> eller <em>Superadmin</em>) samt dit brugernavn. Er du i tvivl om dine rettigheder, kan du slå din rolle op her og derefter klikke på rollen under <em>"Fremhæv efter rolle"</em> i brugerguidens venstre menu.</li>
+                    <li><strong>Overblik over Navn, Rolle og Brugernavn:</strong> Øverst i profilvinduet kan du altid se dit registrerede navn, din tildelte <strong>Rolle</strong> i systemet (<em>Standardbruger</em>, <em>Administrator</em> eller <em>Superadministrator</em>) samt dit brugernavn. Er du i tvivl om dine rettigheder, kan du slå din rolle op her og derefter klikke på rollen under <em>"Fremhæv efter rolle"</em> i brugerguidens venstre menu.</li>
                     <li><strong>E-mailnotifikationer (3 valgmuligheder):</strong> Vælg mellem de tre radioknapper og klik på <strong>Gem</strong>:
                         <ul>
                             <li><em>Jeg ønsker ikke at modtage e-mails:</em> Du modtager ingen automatiske ændringsmails ved oprettelse, flytning eller sletning af programmer.</li>
@@ -1116,7 +1116,7 @@
                         </ul>
                     </li>
                     <li><strong>Fritekstsøgning:</strong> Søgefeltet filtrerer øjeblikkeligt på tværs af <em>alle</em> felter på programmet – også felter, der først ses inde i detaljekortet eller under <em>Teknisk info</em> (f.eks. lokation, producer, ekspert, noter eller IP-adresse).</li>
-                    <li><strong>Mine vagter (Læser og Admin):</strong> Filtrerer oversigten over programmer til produktioner, hvor dit navn står i <em>Producer</em>, <em>Kommentator/vært</em> eller <em>Reporter</em>.</li>
+                    <li><strong>Mine vagter (Standardbruger og Administrator):</strong> Filtrerer oversigten over programmer til produktioner, hvor dit navn står i <em>Producer</em>, <em>Kommentator/vært</em> eller <em>Reporter</em>.</li>
                 </ul>
 
                 <h4>Farvekoder i produktionsoversigten</h4>
@@ -1159,8 +1159,8 @@
                         <h3>Opret, rediger, kopier &amp; slet program (inkl. formular-automatik)</h3>
                     </div>
                     <div class="role-tags">
-                        <span class="role-tag admin">Admin</span>
-                        <span class="role-tag super">Superadmin</span>
+                        <span class="role-tag admin">Administrator</span>
+                        <span class="role-tag super">Superadministrator</span>
                     </div>
                 </div>
 
@@ -1259,8 +1259,8 @@
                         <h3>Teknisk info (SRT/BRT/Audio) &amp; End-2-End tests</h3>
                     </div>
                     <div class="role-tags">
-                        <span class="role-tag admin">Admin</span>
-                        <span class="role-tag super">Superadmin</span>
+                        <span class="role-tag admin">Administrator</span>
+                        <span class="role-tag super">Superadministrator</span>
                     </div>
                 </div>
 
@@ -1392,7 +1392,7 @@
                     </div>
                     <div class="role-tags">
                         <span class="role-tag auto">Automatik</span>
-                        <span class="role-tag super">Superadmin</span>
+                        <span class="role-tag super">Superadministrator</span>
                     </div>
                 </div>
 
@@ -1450,7 +1450,7 @@
                             </tr>
                             <tr>
                                 <td><strong>Vagtplan for [måned]</strong></td>
-                                <td>Når en <code>Superadmin</code> klikker på <span class="ui-btn-demo" style="background:#b38600;">Send vagtplan →</span> på en specifik måned og godkender modtagerlisten.</td>
+                                <td>Når en <strong>Superadministrator</strong> klikker på <span class="ui-btn-demo" style="background:#b38600;">Send vagtplan →</span> på en specifik måned og godkender modtagerlisten.</td>
                                 <td>Hver tilknyttet kommentator/vært og reporter, der er oprettet som bruger i systemet, får et personligt direkte link til sine vagter.</td>
                             </tr>
                         </tbody>
@@ -1506,7 +1506,7 @@
                         </ul>
                     </div>
                     <div class="info-card top-blue">
-                        <h5><span class="ui-btn-demo" style="background:#4f5458;">↓ Vagtrapport</span> &nbsp;Redaktionel statistik (Superadmin)</h5>
+                        <h5><span class="ui-btn-demo" style="background:#4f5458;">↓ Vagtrapport</span> &nbsp;Redaktionel statistik (Superadministrator)</h5>
                         <p>Genererer måneds- eller årsrapport (ved klik på <em>ALLE</em>) over vagter og estimeret tidsforbrug for kommentatorer/værter og reportere samt kanalfordeling:</p>
                         <ul>
                             <li>Er samme person både kommentator og reporter på samme produktion, tæller det som <strong>1 vagt</strong> (Kommentator).</li>

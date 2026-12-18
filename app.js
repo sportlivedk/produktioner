@@ -377,7 +377,7 @@ async function logInd() {
         const result = await response.json();
         
         if (result.success) {
-            brugerRolle = result.rolle || "Læser";
+            brugerRolle = normaliserInternRolle(result.rolle || "Læser");
             aktuelBruger = user;
             aktueltNavn = result.navn || user; 
             aktuelPassLen = result.passLength || 8; 
@@ -469,6 +469,24 @@ function hentValgtProfilNotifMode() {
     return valgt ? valgt.value : 'none';
 }
 
+function normaliserInternRolle(raaRolle) {
+    const ren = String(raaRolle || '').trim();
+    const low = ren.toLowerCase();
+    if (!ren || low === 'læser' || low === 'standardbruger') return 'Læser';
+    if (low === 'admin' || low === 'administrator') return 'Admin';
+    if (low === 'superadmin' || low === 'superadministrator') return 'Superadmin';
+    return ren;
+}
+
+function formaterRolleVisning(raaRolle) {
+    const ren = String(raaRolle || '').trim();
+    const low = ren.toLowerCase();
+    if (low === 'læser' || low === 'standardbruger') return 'Standardbruger';
+    if (low === 'admin' || low === 'administrator') return 'Administrator';
+    if (low === 'superadmin' || low === 'superadministrator') return 'Superadministrator';
+    return ren;
+}
+
 function aabenProfil(e) {
     if(e) e.preventDefault();
     
@@ -479,7 +497,8 @@ function aabenProfil(e) {
     document.getElementById('profileNameText').textContent = aktueltNavn;
     const profileRoleEl = document.getElementById('profileRoleText');
     if (profileRoleEl) {
-        profileRoleEl.textContent = brugerRolle || localStorage.getItem('sportlive_role') || '';
+        const raaRolle = brugerRolle || localStorage.getItem('sportlive_role') || '';
+        profileRoleEl.textContent = formaterRolleVisning(raaRolle);
     }
     document.getElementById('profileUsernameText').textContent = aktuelBruger;
     
@@ -4228,7 +4247,7 @@ window.onload = function() {
     
     if (gemtBruger && gemtRolle) {
         aktuelBruger = gemtBruger;
-        brugerRolle = gemtRolle;
+        brugerRolle = normaliserInternRolle(gemtRolle);
         aktueltNavn = gemtNavn || gemtBruger;
         aktuelPassLen = gemtPassLen || 8;
         if (gemtNotifMode === "all" || gemtNotifMode === "mine" || gemtNotifMode === "none") {

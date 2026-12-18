@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SPORT LIVE | Komplet Systemdokumentation &amp; Brugerguide – Produktionsdatabase</title>
+    <title>SPORT LIVE | Produktionsdatabase – komplet systemdokumentation &amp; brugerguide</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <style>
         :root {
@@ -366,9 +366,9 @@
 
         .role-pill-btn {
             font-family: inherit;
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 600;
-            padding: 5px 9px;
+            padding: 5px 8px;
             border-radius: 5px;
             border: 1px solid #cbd5e1;
             background: #ffffff;
@@ -900,7 +900,7 @@
                 <img src="logo.png" alt="SPORT LIVE" class="brand-logo-img" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='inline-block';">
                 <span id="logoFallback" class="brand-logo-fallback">SPORT LIVE</span>
                 <div class="brand-title-wrap">
-                    <h1 class="brand-title">Produktionsdatabase – Brugerguide</h1>
+                    <h1 class="brand-title">Produktionsdatabase – brugerguide</h1>
                     <p class="brand-subtitle">Komplet manual over funktioner, regler, automatikker og tekniske kodeparametre</p>
                 </div>
             </div>
@@ -946,9 +946,9 @@
                 <p class="sidebar-heading">Fremhæv efter rolle</p>
                 <div class="role-pills">
                     <button type="button" class="role-pill-btn active" data-role="all">Alle</button>
-                    <button type="button" class="role-pill-btn" data-role="laeser">Læser</button>
-                    <button type="button" class="role-pill-btn" data-role="admin">Admin</button>
-                    <button type="button" class="role-pill-btn" data-role="superadmin">Superadmin</button>
+                    <button type="button" class="role-pill-btn" data-role="laeser">Standardbruger</button>
+                    <button type="button" class="role-pill-btn" data-role="admin">Administrator</button>
+                    <button type="button" class="role-pill-btn" data-role="superadmin">Superadministrator</button>
                 </div>
             </div>
         </aside>
@@ -1045,9 +1045,9 @@
                         <thead>
                             <tr>
                                 <th>Funktion / Handling</th>
-                                <th>Læser</th>
-                                <th>Admin</th>
-                                <th>Superadmin</th>
+                                <th>Standardbruger</th>
+                                <th>Administrator</th>
+                                <th>Superadministrator</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -1093,7 +1093,7 @@
 
                 <h4>Profilvinduet (øverst til højre på computer)</h4>
                 <ul>
-                    <li><strong>Overblik over Navn, Rolle og Brugernavn:</strong> Øverst i profilvinduet kan du altid se dit registrerede navn, din tildelte <strong>Rolle</strong> i systemet (<em>Læser</em>, <em>Admin</em> eller <em>Superadmin</em>) samt dit brugernavn. Er du i tvivl om dine rettigheder, kan du slå din rolle op her og derefter klikke på rollen under <em>"Fremhæv efter rolle"</em> i brugerguidens venstre menu.</li>
+                    <li><strong>Overblik over Navn, Rolle og Brugernavn:</strong> Øverst i profilvinduet kan du altid se dit registrerede navn, din tildelte <strong>Rolle</strong> i systemet (<em>Standardbruger</em>, <em>Administrator</em> eller <em>Superadministrator</em>) samt dit brugernavn. Er du i tvivl om dine rettigheder, kan du slå din rolle op her og derefter klikke på rollen under <em>"Fremhæv efter rolle"</em> i brugerguidens venstre menu.</li>
                     <li><strong>E-mailnotifikationer (3 valgmuligheder):</strong> Vælg mellem de tre radioknapper og klik på <strong>Gem</strong>:
                         <ul>
                             <li><em>Jeg ønsker ikke at modtage e-mails:</em> Du modtager ingen automatiske ændringsmails ved oprettelse, flytning eller sletning af programmer.</li>
@@ -1106,12 +1106,12 @@
                 <div class="tech-note">
                     <div class="tech-note-header">⚙️ Maskinrum &amp; Kodeparametre – Brugere-fanen, Login &amp; Profil</div>
                     <ul>
-                        <li><strong>Flimmerfri login-skærm &amp; topbar-links:</strong> I <code>index.html</code> (linje 38–46) sætter et synkront <code>&lt;script&gt;</code> straks <code>loginOverlay</code> til <code>display: flex</code>, hvis <code>localStorage</code> mangler login. Linjen med <code>Profil | Log ud | Hjælp</code> ligger i <code>#userInfoContainer</code> i <code>index.html</code> (linje 85) og styles via <code>.profil-link</code>, <code>.logout-link</code> og <code>.help-link</code> i <code>style.css</code> (linje 123–128). Brugerens rolle udfyldes i <code>#profileRoleText</code> (<code>index.html</code> linje 168) via <code>aabenProfil()</code> i <code>app.js</code> (linje 472–492).</li>
+                        <li><strong>Flimmerfri login-skærm &amp; topbar-links:</strong> I <code>index.html</code> (linje 38–46) sætter et synkront <code>&lt;script&gt;</code> straks <code>loginOverlay</code> til <code>display: flex</code>, hvis <code>localStorage</code> mangler login. Linjen med <code>Profil | Log ud | Hjælp</code> ligger i <code>#userInfoContainer</code> i <code>index.html</code> (linje 85) og styles via <code>.profil-link</code>, <code>.logout-link</code> og <code>.help-link</code> i <code>style.css</code> (linje 123–128). Brugerens rolle udfyldes i <code>#profileRoleText</code> (<code>index.html</code> linje 168) via <code>formaterRolleVisning()</code> og <code>aabenProfil()</code> i <code>app.js</code> (linje 481–511).</li>
                         <li><strong>Struktur i fanen <code>Brugere</code> i Google Sheets:</strong>
                             <ul>
                                 <li>Kolonne A: <strong>E-mailadresse / Brugernavn</strong></li>
                                 <li>Kolonne B: <strong>Adgangskode</strong></li>
-                                <li>Kolonne C: <strong>Rolle</strong> (<code>Læser</code>, <code>Admin</code> eller <code>Superadmin</code>)</li>
+                                <li>Kolonne C: <strong>Rolle</strong> (<code>Læser</code>, <code>Admin</code> eller <code>Superadmin</code> i regnearket – vises i brugerfladen som <em>Standardbruger</em>, <em>Administrator</em> og <em>Superadministrator</em> via <code>formaterRolleVisning()</code>, mens <code>normaliserInternRolle()</code> sikrer, at begge skrivemåder virker i regnearket)</li>
                                 <li>Kolonne D: <strong>Navn</strong> (fuldt navn – skal matche stavemåden i <code>Producer</code>/<code>Kommentator</code>/<code>Ekspert</code>/<code>Reporter</code>, så <em>Mine vagter</em>, <em>Send vagtplan</em> og personlige vagt-mails rammer præcist)</li>
                                 <li>Kolonnen <code>Notifikationer</code>: <code>X</code> = modtager e-mails om <strong>alle</strong> vigtige opdateringer.</li>
                                 <li>Kolonnen <code>Notifikationer2</code>: <code>X</code> = modtager <strong>kun</strong> e-mails om egne vagter. <em>(Kolonnerne findes dynamisk via overskriftsnavn i <code>hentBrugerKolonneIndeks_()</code> i <code>Apps Script</code> linje 797–830, og ved valg i Profil sikrer <code>update_notification</code>, at de to kolonner er gensidigt udelukkende).</em></li>
@@ -1152,7 +1152,7 @@
                         </ul>
                     </li>
                     <li><strong>Fritekstsøgning:</strong> Søgefeltet filtrerer øjeblikkeligt på tværs af <em>alle</em> felter på programmet – også felter, der først ses inde i detaljekortet eller under <em>Teknisk info</em> (f.eks. lokation, producer, ekspert, noter eller IP-adresse).</li>
-                    <li><strong>Mine vagter (Læser og Admin):</strong> Filtrerer oversigten over programmer til produktioner, hvor dit navn står i <em>Producer</em>, <em>Kommentator/vært</em> eller <em>Reporter</em>.</li>
+                    <li><strong>Mine vagter (Standardbruger og Administrator):</strong> Filtrerer oversigten over programmer til produktioner, hvor dit navn står i <em>Producer</em>, <em>Kommentator/vært</em> eller <em>Reporter</em>.</li>
                 </ul>
 
                 <h4>Farvekoder i produktionsoversigten</h4>
@@ -1186,9 +1186,9 @@
                 <div class="tech-note">
                     <div class="tech-note-header">⚙️ Maskinrum &amp; Kodeparametre – Filtre, Farver &amp; URL-parametre</div>
                     <ul>
-                        <li><strong>Direkte link-parametre i URL'en:</strong> I <code>app.js</code> (linje 4181–4196) aflæses URL-parametrene <code>?periode=YYYY-MM</code> (vælger år og måned) og <code>&amp;sog=Tekst</code> (udfylder søgefeltet). Bruges bl.a. i links fra månedsvagtplanen og de personlige vagt-mails.</li>
-                        <li><strong>Farver på kanal-badges og datoer:</strong> Kanal-farverne (<code>badgeBg</code>, <code>badgeFg</code>, <code>mobileColor</code>) defineres i <code>app.js</code> i funktionen <code>tegnTabel()</code> (linje 2394–2404). Farverne for <em>I dag</em> (<code>#a3d9b1</code>) og <em>I morgen</em> (<code>#ffe58f</code>) sættes i <code>app.js</code> linje 2457–2463.</li>
-                        <li><strong>Knapfarver &amp; mobilgrænse i CSS:</strong> I <code>style.css</code> styrer linje 104–118 farverne på <code>#btnExportPDF</code> og <code>#btnMcrVagtplan</code>, linje 138–181 styrer <code>.btn-rapport</code> og <code>.btn-vagtplan</code>, og mobilvisningen aktiveres ved <code>@media (max-width: 900px)</code> på linje 321 (swipe-følsomheden på <code>60</code> px ligger i <code>app.js</code> linje 4431–4436).</li>
+                        <li><strong>Direkte link-parametre i URL'en:</strong> I <code>app.js</code> (linje 4200–4215) aflæses URL-parametrene <code>?periode=YYYY-MM</code> (vælger år og måned) og <code>&amp;sog=Tekst</code> (udfylder søgefeltet). Bruges bl.a. i links fra månedsvagtplanen og de personlige vagt-mails.</li>
+                        <li><strong>Farver på kanal-badges og datoer:</strong> Kanal-farverne (<code>badgeBg</code>, <code>badgeFg</code>, <code>mobileColor</code>) defineres i <code>app.js</code> i funktionen <code>tegnTabel()</code> (linje 2413–2423). Farverne for <em>I dag</em> (<code>#a3d9b1</code>) og <em>I morgen</em> (<code>#ffe58f</code>) sættes i <code>app.js</code> linje 2476–2482.</li>
+                        <li><strong>Knapfarver &amp; mobilgrænse i CSS:</strong> I <code>style.css</code> styrer linje 104–118 farverne på <code>#btnExportPDF</code> og <code>#btnMcrVagtplan</code>, linje 138–181 styrer <code>.btn-rapport</code> og <code>.btn-vagtplan</code>, og mobilvisningen aktiveres ved <code>@media (max-width: 900px)</code> på linje 321 (swipe-følsomheden på <code>60</code> px ligger i <code>app.js</code> linje 4450–4455).</li>
                     </ul>
                 </div>
             </section>
@@ -1203,8 +1203,8 @@
                         <h3>Opret, rediger, kopier &amp; slet program (inkl. formular-automatik)</h3>
                     </div>
                     <div class="role-tags">
-                        <span class="role-tag admin">Admin</span>
-                        <span class="role-tag super">Superadmin</span>
+                        <span class="role-tag admin">Administrator</span>
+                        <span class="role-tag super">Superadministrator</span>
                     </div>
                 </div>
 
@@ -1294,11 +1294,11 @@
                 <div class="tech-note">
                     <div class="tech-note-header">⚙️ Maskinrum &amp; Kodeparametre – Formularlogik &amp; Sikkerhedsnet</div>
                     <ul>
-                        <li><strong>Navne-sikkerhedsnet på personfelter:</strong> Ligger samlet i <code>app.js</code> linje 2658–2949 (<code>erGyldigtNavneOrd()</code>, <code>erGyldigtFuldtPersonnavn()</code>, <code>findKendteNavneKandidater()</code> og <code>validerOgRensPersonaleFelter()</code>). Listen over tilladte små mellemord (<code>af</code>, <code>von</code>, <code>van</code>, <code>de</code>, <code>el</code> m.fl.) kan udvides på linje 2688–2691.</li>
-                        <li><strong>Rolletjek på EFP-reportager:</strong> Ligger i <code>app.js</code> → <code>gemProgram()</code> på linje 3034–3081 og udløses, når <code>Unit === 'EFP'</code>, <code>Programtitel</code> indeholder <code>"reportage"</code>, og <code>Kommentator</code>-feltet udfyldes eller ændres.</li>
-                        <li><strong>Standardvarigheder pr. sportsgren:</strong> Rettes eller udvides i <code>app.js</code> → <code>autoUdfyldSluttid()</code> → <code>hentVarighed(sport, titel)</code> (linje 4034–4044).</li>
-                        <li><strong>Optaktsregler (TX):</strong> Ligger i regel-arrayet <code>optaktRegler</code> i <code>app.js</code> → <code>hentAftaltOptaktMinutter()</code> (linje 4093–4121).</li>
-                        <li><strong>Maksimal programvarighed ved midnats-tjek:</strong> Sat til 16 timer (<code>(endMins - startMins) &gt; 16 * 60</code>) i <code>app.js</code> linje 2990 (og tilsvarende i vagtrapportens timeberegning på linje 3379).</li>
+                        <li><strong>Navne-sikkerhedsnet på personfelter:</strong> Ligger samlet i <code>app.js</code> linje 2677–2968 (<code>erGyldigtNavneOrd()</code>, <code>erGyldigtFuldtPersonnavn()</code>, <code>findKendteNavneKandidater()</code> og <code>validerOgRensPersonaleFelter()</code>). Listen over tilladte små mellemord (<code>af</code>, <code>von</code>, <code>van</code>, <code>de</code>, <code>el</code> m.fl.) kan udvides på linje 2707–2710.</li>
+                        <li><strong>Rolletjek på EFP-reportager:</strong> Ligger i <code>app.js</code> → <code>gemProgram()</code> på linje 3053–3100 og udløses, når <code>Unit === 'EFP'</code>, <code>Programtitel</code> indeholder <code>"reportage"</code>, og <code>Kommentator</code>-feltet udfyldes eller ændres.</li>
+                        <li><strong>Standardvarigheder pr. sportsgren:</strong> Rettes eller udvides i <code>app.js</code> → <code>autoUdfyldSluttid()</code> → <code>hentVarighed(sport, titel)</code> (linje 4053–4063).</li>
+                        <li><strong>Optaktsregler (TX):</strong> Ligger i regel-arrayet <code>optaktRegler</code> i <code>app.js</code> → <code>hentAftaltOptaktMinutter()</code> (linje 4112–4140).</li>
+                        <li><strong>Maksimal programvarighed ved midnats-tjek:</strong> Sat til 16 timer (<code>(endMins - startMins) &gt; 16 * 60</code>) i <code>app.js</code> linje 3009 (og tilsvarende i vagtrapportens timeberegning på linje 3398).</li>
                     </ul>
                 </div>
             </section>
@@ -1313,8 +1313,8 @@
                         <h3>Teknisk info (SRT/BRT/Audio) &amp; End-2-End tests</h3>
                     </div>
                     <div class="role-tags">
-                        <span class="role-tag admin">Admin</span>
-                        <span class="role-tag super">Superadmin</span>
+                        <span class="role-tag admin">Administrator</span>
+                        <span class="role-tag super">Superadministrator</span>
                     </div>
                 </div>
 
@@ -1341,7 +1341,7 @@
                     <div class="tech-note-header">⚙️ Maskinrum &amp; Kodeparametre – Teknisk Info &amp; E2E</div>
                     <ul>
                         <li><strong>Audio Layout-valgmuligheder:</strong> Hentes fra kolonnen <code>Audio layout</code> i fanen <code>Dropdowns</code> i Google Sheets (koblet på <code>#liste-Audio layout</code> i <code>index.html</code> linje 543).</li>
-                        <li><strong>UTC-til-dansk-tid konvertering:</strong> Håndteres med <code>Europe/Copenhagen</code> tidszone i <code>calcE2ETime()</code> (<code>app.js</code> linje 1533–1575) og <code>konverterUtcTilDanskDatoTid()</code> (linje 868–902), mens de virtuelle tabelrækker opbygges i <code>opdaterVisning()</code> (linje 1310–1396).</li>
+                        <li><strong>UTC-til-dansk-tid konvertering:</strong> Håndteres med <code>Europe/Copenhagen</code> tidszone i <code>calcE2ETime()</code> (<code>app.js</code> linje 1552–1594) og <code>konverterUtcTilDanskDatoTid()</code> (linje 887–921), mens de virtuelle tabelrækker opbygges i <code>opdaterVisning()</code> (linje 1329–1415).</li>
                         <li><strong>Farvetoner på deaktiverede knapper på E2E-rækker:</strong> Stilles nederst i <code>style.css</code> (linje 473–490) for <code>.toggle-btn:disabled</code> (<code>#d3d6da</code>), <code>.rediger-btn:disabled</code> (<code>#cadbce</code>), <code>.kopier-btn:disabled</code> (<code>#c9d5e3</code>) og <code>.slet-btn:disabled</code> (<code>#e3cdcf</code>).</li>
                     </ul>
                 </div>
@@ -1444,8 +1444,8 @@
                 <div class="tech-note">
                     <div class="tech-note-header">⚙️ Maskinrum &amp; Kodeparametre – Advarsler &amp; Overlap</div>
                     <ul>
-                        <li><strong>14-dages grænsen for bemandingsikonet:</strong> Styres i <code>app.js</code> → <code>skalViseAdvarsel()</code> på linje 1866: <code>if (dageTilNaesteMaaned &gt; 14) return false;</code>.</li>
-                        <li><strong>60-minutters transportmargin på OB 7 / OB 9:</strong> Styres af konstanten <code>const OB_TRANSPORT_MARGIN_MIN = 60;</code> øverst i overlap-blokken i <code>app.js</code> → <code>tegnTabel()</code> på linje 2184 (selve de 4 regler ligger på linje 2262–2285).</li>
+                        <li><strong>14-dages grænsen for bemandingsikonet:</strong> Styres i <code>app.js</code> → <code>skalViseAdvarsel()</code> på linje 1885: <code>if (dageTilNaesteMaaned &gt; 14) return false;</code>.</li>
+                        <li><strong>60-minutters transportmargin på OB 7 / OB 9:</strong> Styres af konstanten <code>const OB_TRANSPORT_MARGIN_MIN = 60;</code> øverst i overlap-blokken i <code>app.js</code> → <code>tegnTabel()</code> på linje 2203 (selve de 4 regler ligger på linje 2281–2304).</li>
                         <li><strong>Størrelse, farve og blink-hastighed på firkanterne:</strong> Ligger i <code>style.css</code> under <code>.overlap-indicator</code> og <code>.overlap-indicator-yellow</code> (linje 407–437, aktuelt <code>8px × 8px</code> og <code>2s</code> blink-cyklus).</li>
                     </ul>
                 </div>
@@ -1462,7 +1462,7 @@
                     </div>
                     <div class="role-tags">
                         <span class="role-tag auto">Automatik</span>
-                        <span class="role-tag super">Superadmin</span>
+                        <span class="role-tag super">Superadministrator</span>
                     </div>
                 </div>
 
@@ -1520,7 +1520,7 @@
                             </tr>
                             <tr>
                                 <td><strong>Vagtplan for [måned]</strong></td>
-                                <td>Når en <code>Superadmin</code> klikker på <span class="ui-btn-demo" style="background:#b38600;">Send vagtplan →</span> på en specifik måned og godkender modtagerlisten.</td>
+                                <td>Når en <strong>Superadministrator</strong> klikker på <span class="ui-btn-demo" style="background:#b38600;">Send vagtplan →</span> på en specifik måned og godkender modtagerlisten.</td>
                                 <td>Hver tilknyttet kommentator/vært og reporter, hvis fulde navn matcher <code>Brugere</code>, får et personligt link til månedens vagter.</td>
                             </tr>
                         </tbody>
@@ -1585,7 +1585,7 @@
                         </ul>
                     </div>
                     <div class="info-card top-blue">
-                        <h5><span class="ui-btn-demo" style="background:#4f5458;">↓ Vagtrapport</span> &nbsp;Redaktionel statistik (Superadmin)</h5>
+                        <h5><span class="ui-btn-demo" style="background:#4f5458;">↓ Vagtrapport</span> &nbsp;Redaktionel statistik (Superadministrator)</h5>
                         <p>Genererer måneds- eller årsrapport (ved klik på <em>ALLE</em>) over vagter og estimeret tidsforbrug for kommentatorer/værter og reportere samt kanalfordeling:</p>
                         <ul>
                             <li>Er samme person både kommentator og reporter på samme produktion, tæller det som <strong>1 vagt</strong> (Kommentator).</li>
@@ -1602,7 +1602,7 @@
                     <ul>
                         <li><strong>Sling iCal-URL og 90-dages horisont:</strong> Ligger i <code>Apps Script</code> → <code>opdaterMCRVagterFraSling()</code> på linje 1132 (<code>icalUrl</code>) og linje 1156 (<code>90 * 24 * 60 * 60 * 1000</code>). Ordlisten til OB-vogne ligger i <code>normaliserSlingObEnhed()</code> på linje 1311–1340.</li>
                         <li><strong>Basketliga-parametre (ved ny sæson eller slutspil):</strong> Ligger samlet i <code>Apps Script</code> linje 2299–2303: <code>BASKETLIGA_RAPPORT_EMAIL</code> (<code>"ba@sport-live.dk"</code>), <code>BASKETLIGA_SEASON_UUID</code> (<code>"fg7gxxmm0w"</code>), <code>BASKETLIGA_SERIES_UUID</code> (<code>"m1ay3mpa4t"</code>), <code>BASKETLIGA_GAMETYPE_UUID</code> (<code>"aprlbjgxlp"</code> for Grundspil) og <code>BASKETLIGA_SAESON_START</code> (<code>"2026-08-01"</code>).</li>
-                        <li><strong>10-minutters interval og kl. 04.00-grænse i browseren:</strong> Ligger i <code>app.js</code> på linje 4314 (<code>nu.getHours() &gt;= 4</code>) og linje 4356 (<code>600000</code> millisekunder = 10 min.).</li>
+                        <li><strong>10-minutters interval og kl. 04.00-grænse i browseren:</strong> Ligger i <code>app.js</code> på linje 4333 (<code>nu.getHours() &gt;= 4</code>) og linje 4375 (<code>600000</code> millisekunder = 10 min.).</li>
                     </ul>
                 </div>
             </section>
@@ -1642,61 +1642,61 @@
                             </tr>
                             <tr>
                                 <td>Hvornår <code>!</code>-advarsel tænder for næste måned</td>
-                                <td><code>app.js</code> (linje 1866)</td>
+                                <td><code>app.js</code> (linje 1885)</td>
                                 <td><code>skalViseAdvarsel()</code> → <code>dageTilNaesteMaaned &gt; 14</code></td>
                                 <td><code>14</code> dage før månedsskift</td>
                             </tr>
                             <tr>
                                 <td>Transportmargin for OB 7 / OB 9 mellem lokationer</td>
-                                <td><code>app.js</code> (linje 2184)</td>
+                                <td><code>app.js</code> (linje 2203)</td>
                                 <td><code>const OB_TRANSPORT_MARGIN_MIN</code></td>
                                 <td><code>60</code> minutter efter <code>Sluttid</code></td>
                             </tr>
                             <tr>
                                 <td>Farver på kanal-badges i tabellen</td>
-                                <td><code>app.js</code> (linje 2394–2404)</td>
+                                <td><code>app.js</code> (linje 2413–2423)</td>
                                 <td><code>tegnTabel()</code> → <code>badgeBg</code></td>
                                 <td>Hex-koder (f.eks. <code>#dc5e11</code>)</td>
                             </tr>
                             <tr>
                                 <td>Farver på <em>I dag</em> og <em>I morgen</em></td>
-                                <td><code>app.js</code> (linje 2458 &amp; 2461)</td>
+                                <td><code>app.js</code> (linje 2477 &amp; 2480)</td>
                                 <td><code>datoCelleStyle</code> (<code>erIdag</code> / <code>erImorgen</code>)</td>
                                 <td><code>#a3d9b1</code> (grøn) / <code>#ffe58f</code> (gul)</td>
                             </tr>
                             <tr>
                                 <td>Navne-sikkerhedsnet &amp; tilladte mellemord</td>
-                                <td><code>app.js</code> (linje 2686–2949)</td>
+                                <td><code>app.js</code> (linje 2705–2968)</td>
                                 <td><code>erGyldigtNavneOrd()</code> / <code>validerOgRensPersonaleFelter()</code></td>
                                 <td>Fornavn + efternavn m. versal + ét-kliks forslag</td>
                             </tr>
                             <tr>
                                 <td>Rolletjek på EFP-reportager (Kommentator → Reporter)</td>
-                                <td><code>app.js</code> (linje 3034–3081)</td>
+                                <td><code>app.js</code> (linje 3053–3100)</td>
                                 <td><code>gemProgram()</code> → <code>includes('reportage')</code></td>
                                 <td><code>Unit === 'EFP'</code> + <code>reportage</code> i titel</td>
                             </tr>
                             <tr>
                                 <td>Standardvarigheder pr. sportsgren (auto-sluttid)</td>
-                                <td><code>app.js</code> (linje 4034–4044)</td>
+                                <td><code>app.js</code> (linje 4053–4063)</td>
                                 <td><code>autoUdfyldSluttid()</code> → <code>hentVarighed()</code></td>
                                 <td><code>60–180</code> minutter</td>
                             </tr>
                             <tr>
                                 <td>Automatisk optakt (TX) på SPORT LIVE</td>
-                                <td><code>app.js</code> (linje 4104–4118)</td>
+                                <td><code>app.js</code> (linje 4123–4137)</td>
                                 <td><code>hentAftaltOptaktMinutter()</code> → <code>optaktRegler</code></td>
                                 <td><code>30</code>, <code>20</code> og <code>10</code> minutter</td>
                             </tr>
                             <tr>
                                 <td>Årstals-rækkevidde i toppen af siden</td>
-                                <td><code>app.js</code> (linje 4176)</td>
+                                <td><code>app.js</code> (linje 4195)</td>
                                 <td><code>for (let a = 2026; a &lt;= aktueltAar + 2; a++)</code></td>
                                 <td>Fra <code>2026</code> til <code>aktuelt år + 2</code></td>
                             </tr>
                             <tr>
                                 <td>Baggrundsopdatering &amp; natlig reload i browser</td>
-                                <td><code>app.js</code> (linje 4314 &amp; 4356)</td>
+                                <td><code>app.js</code> (linje 4333 &amp; 4375)</td>
                                 <td><code>nu.getHours() &gt;= 4</code> / <code>600000</code></td>
                                 <td>Kl. <code>04:00</code> / hvert <code>10.</code> minut</td>
                             </tr>
