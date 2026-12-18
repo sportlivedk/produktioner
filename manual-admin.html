@@ -1037,7 +1037,7 @@
                     </div>
                 </div>
 
-                <p>Når du åbner produktionsdatabasen første gang, mødes du direkte af login-skærmen. Dit login gemmes lokalt i browseren på den pågældende enhed, så du forbliver logget ind, indtil du selv klikker på <strong>Log ud</strong> eller skifter adgangskode. Øverst til højre finder du genvejene <strong style="color:#0056b3;">Profil</strong>, <strong style="color:#dc3545;">Log ud</strong> og <strong style="color:#28a745;">Hjælp</strong> (som åbner denne brugerguide i en ny fane).</p>
+                <p>Når du åbner produktionsdatabasen første gang, mødes du direkte af login-skærmen. Dit login gemmes lokalt i browseren på den pågældende enhed, så du forbliver logget ind, indtil du selv klikker på <strong>Log ud</strong> eller skifter adgangskode. Øverst til højre på computer finder du genvejene <strong style="color:#0056b3;">Profil</strong>, <strong style="color:#dc3545;">Log ud</strong> og <strong style="color:#28a745;">Hjælp</strong> (som åbner denne brugerguide i en ny fane; på mobil vises kun <strong style="color:#dc3545;">Log ud</strong>).</p>
 
                 <h4>Rettigheder fordelt på de tre brugerroller</h4>
                 <div class="table-wrap">
@@ -1106,7 +1106,7 @@
                 <div class="tech-note">
                     <div class="tech-note-header">⚙️ Maskinrum &amp; Kodeparametre – Brugere-fanen, Login &amp; Profil</div>
                     <ul>
-                        <li><strong>Flimmerfri login-skærm &amp; topbar-links:</strong> I <code>index.html</code> (linje 38–46) sætter et synkront <code>&lt;script&gt;</code> straks <code>loginOverlay</code> til <code>display: flex</code>, hvis <code>localStorage</code> mangler login. Linjen med <code>Profil | Log ud | Hjælp</code> ligger i <code>#userInfoContainer</code> i <code>index.html</code> (linje 85) og styles via <code>.profil-link</code>, <code>.logout-link</code> og <code>.help-link</code> i <code>style.css</code> (linje 123–128). Brugerens rolle udfyldes i <code>#profileRoleText</code> (<code>index.html</code> linje 168) via <code>formaterRolleVisning()</code> og <code>aabenProfil()</code> i <code>app.js</code> (linje 481–511).</li>
+                        <li><strong>Flimmerfri login-skærm &amp; topbar-links:</strong> I <code>index.html</code> (linje 38–46) sætter et synkront <code>&lt;script&gt;</code> straks <code>loginOverlay</code> til <code>display: flex</code>, hvis <code>localStorage</code> mangler login. Linjen med <code>Profil | Log ud | Hjælp</code> ligger i <code>#userInfoContainer</code> i <code>index.html</code> (linje 85) og styles via <code>.profil-link</code>, <code>.logout-link</code> og <code>.help-link</code> i <code>style.css</code> (linje 123–128, hvor <code>.profil-link, .help-link, .desktop-only-divider</code> skjules på mobil på linje 379). Brugerens rolle udfyldes i <code>#profileRoleText</code> (<code>index.html</code> linje 168) via <code>formaterRolleVisning()</code> og <code>aabenProfil()</code> i <code>app.js</code> (linje 482–512).</li>
                         <li><strong>Struktur i fanen <code>Brugere</code> i Google Sheets:</strong>
                             <ul>
                                 <li>Kolonne A: <strong>E-mailadresse / Brugernavn</strong></li>
@@ -1180,15 +1180,17 @@
                 <h4>Detaljekortet (klik på en række) &amp; mobilvisning</h4>
                 <ul>
                     <li><strong>Klik på en programrække</strong> (eller knappen <span class="ui-btn-demo" style="background:#6c757d;">▼</span>) for at folde programmets tre informationskort ud: <strong>Personale</strong> (blå top), <strong>Tekniske specifikationer</strong> (grøn top) og <strong>Ekstra information</strong> (orange top med automatisk udregnet varighed, link til produktionsplan og klikbare links i noter).</li>
+                    <li><strong>Kompakte noter med "Se mere":</strong> Fylder teksten i <em>Noter</em> mere end 2 linjer i boksen <em>Ekstra information</em> (eller mere end 1 linje under <em>"Programsat første gang..."</em> på en <code>Optagelse</code>), afkortes noten automatisk med <code>...</code> og linket <strong style="color:#0056b3;">Se mere</strong>. Klik på <em>Se mere</em> (eller selve noteteksten) for at folde hele noten ud, mens direkte weblinks i teksten fortsat er klikbare. Når rækken lukkes og åbnes igen, vises noten atter på 2 linjer.</li>
                     <li><strong>Kompakt Unit-visning:</strong> I selve tabelrækken forkortes <code>Nowtek OB1</code> og <code>Nowtek OB2</code> til <code>NOWTEK</code> af hensyn til pladsen, mens det fulde enhedsnavn vises inde i detaljekortet under <em>Tekniske specifikationer</em>.</li>
                     <li><strong>Mobilvisning (skærme op til 900 px):</strong> På mobil tilpasses tabellen automatisk til fire hurtige kolonner (<em>Dato</em>, <em>Tid</em>, <em>Kanal</em> og <em>Sportsgren</em>), og et tryk på rækken viser programtitel og alle detaljer. <strong>Swipe til højre</strong> på tabellen for at vise kolonnen <em>Ugedag</em>, og <strong>swipe til venstre</strong> for at skjule den igen.</li>
                 </ul>
                 <div class="tech-note">
                     <div class="tech-note-header">⚙️ Maskinrum &amp; Kodeparametre – Filtre, Farver &amp; URL-parametre</div>
                     <ul>
-                        <li><strong>Direkte link-parametre i URL'en:</strong> I <code>app.js</code> (linje 4200–4215) aflæses URL-parametrene <code>?periode=YYYY-MM</code> (vælger år og måned) og <code>&amp;sog=Tekst</code> (udfylder søgefeltet). Bruges bl.a. i links fra månedsvagtplanen og de personlige vagt-mails.</li>
-                        <li><strong>Farver på kanal-badges og datoer:</strong> Kanal-farverne (<code>badgeBg</code>, <code>badgeFg</code>, <code>mobileColor</code>) defineres i <code>app.js</code> i funktionen <code>tegnTabel()</code> (linje 2413–2423). Farverne for <em>I dag</em> (<code>#a3d9b1</code>) og <em>I morgen</em> (<code>#ffe58f</code>) sættes i <code>app.js</code> linje 2476–2482.</li>
-                        <li><strong>Knapfarver &amp; mobilgrænse i CSS:</strong> I <code>style.css</code> styrer linje 104–118 farverne på <code>#btnExportPDF</code> og <code>#btnMcrVagtplan</code>, linje 138–181 styrer <code>.btn-rapport</code> og <code>.btn-vagtplan</code>, og mobilvisningen aktiveres ved <code>@media (max-width: 900px)</code> på linje 321 (swipe-følsomheden på <code>60</code> px ligger i <code>app.js</code> linje 4450–4455).</li>
+                        <li><strong>Direkte link-parametre i URL'en:</strong> I <code>app.js</code> (linje 4405–4420) aflæses URL-parametrene <code>?periode=YYYY-MM</code> (vælger år og måned) og <code>&amp;sog=Tekst</code> (udfylder søgefeltet). Bruges bl.a. i links fra månedsvagtplanen og de personlige vagt-mails.</li>
+                        <li><strong>Farver på kanal-badges og datoer:</strong> Kanal-farverne (<code>badgeBg</code>, <code>badgeFg</code>, <code>mobileColor</code>) defineres i <code>app.js</code> i funktionen <code>tegnTabel()</code> (linje 2583–2593). Farverne for <em>I dag</em> (<code>#a3d9b1</code>) og <em>I morgen</em> (<code>#ffe58f</code>) sættes i <code>app.js</code> linje 2650–2656.</li>
+                        <li><strong>2-linjers note-afkortning ("Se mere"):</strong> Måles dynamisk ud fra boksens faktiske linjehøjde i <code>tilpasNoterIDetaljeRaekke()</code> og <code>foldNoteUd()</code> i <code>app.js</code> (linje 1489–1565) samt styles i <code>style.css</code> (linje 515–539).</li>
+                        <li><strong>Knapfarver &amp; mobilgrænse i CSS:</strong> I <code>style.css</code> styrer linje 104–118 farverne på <code>#btnExportPDF</code> og <code>#btnMcrVagtplan</code>, linje 138–181 styrer <code>.btn-rapport</code> og <code>.btn-vagtplan</code>, og mobilvisningen aktiveres ved <code>@media (max-width: 900px)</code> på linje 321 (swipe-følsomheden på <code>60</code> px ligger i <code>app.js</code> linje 4656–4661).</li>
                     </ul>
                 </div>
             </section>
@@ -1215,6 +1217,7 @@
                     <li><strong>5 påkrævede minimumsfelter:</strong> Du skal altid udfylde <strong>Dato</strong>, <strong>Kanal</strong>, <strong>Unit</strong>, <strong>Sportsgren</strong> og <strong>Programtitel</strong>. Kender du endnu ikke den konkrete OB-vogn eller afviklingsboks, vælger du blot <code>OB</code> eller <code>BOKS</code> fra listen.</li>
                     <li><strong>Låste valglister:</strong> Felterne <em>Kanal</em>, <em>Sportsgren</em>, <em>Unit</em>, <em>Format</em> og <em>RX</em> tillader kun værdier, der findes i systemets dropdown-liste, så slåfejl ikke kan ødelægge filtre og statistik.</li>
                     <li><strong>Tid vs. TX:</strong> <strong>Tid</strong> er selve kampens/begivenhedens officielle starttidspunkt. <strong>TX</strong> er tidspunktet, hvor udsendelsen eller optakten går i luften. Systemet forhindrer, at <code>TX</code> sættes senere end <code>Tid</code> (med automatisk undtagelse, hvis optakten starter kort før midnat til en kamp lige efter kl. 00.00), og advarer hvis varigheden overstiger 16 timer, eller hvis to programmer kolliderer på præcis samme dato og <code>Tid</code> på <code>SPORT LIVE</code>.</li>
+                    <li><strong>Maks. 450 anslag i Noter:</strong> Feltet <em>Noter</em> er beregnet til korte bemærkninger eller links og tillader højst <strong>450 anslag</strong> (inkl. mellemrum). Når du skriver i feltet, vises en live-tæller (<code>X / 450 anslag</code>) over højre hjørne, som skifter til rød ved overskridelse, og systemet spærrer for gemning med besked om at forkorte teksten eller linke til et eksternt dokument.</li>
                 </ul>
 
                 <h4>Sikkerhedsnet på personfelter &amp; EFP-reportager</h4>
@@ -1294,11 +1297,12 @@
                 <div class="tech-note">
                     <div class="tech-note-header">⚙️ Maskinrum &amp; Kodeparametre – Formularlogik &amp; Sikkerhedsnet</div>
                     <ul>
-                        <li><strong>Navne-sikkerhedsnet på personfelter:</strong> Ligger samlet i <code>app.js</code> linje 2677–2968 (<code>erGyldigtNavneOrd()</code>, <code>erGyldigtFuldtPersonnavn()</code>, <code>findKendteNavneKandidater()</code> og <code>validerOgRensPersonaleFelter()</code>). Listen over tilladte små mellemord (<code>af</code>, <code>von</code>, <code>van</code>, <code>de</code>, <code>el</code> m.fl.) kan udvides på linje 2707–2710.</li>
-                        <li><strong>Rolletjek på EFP-reportager:</strong> Ligger i <code>app.js</code> → <code>gemProgram()</code> på linje 3053–3100 og udløses, når <code>Unit === 'EFP'</code>, <code>Programtitel</code> indeholder <code>"reportage"</code>, og <code>Kommentator</code>-feltet udfyldes eller ændres.</li>
-                        <li><strong>Standardvarigheder pr. sportsgren:</strong> Rettes eller udvides i <code>app.js</code> → <code>autoUdfyldSluttid()</code> → <code>hentVarighed(sport, titel)</code> (linje 4053–4063).</li>
-                        <li><strong>Optaktsregler (TX):</strong> Ligger i regel-arrayet <code>optaktRegler</code> i <code>app.js</code> → <code>hentAftaltOptaktMinutter()</code> (linje 4112–4140).</li>
-                        <li><strong>Maksimal programvarighed ved midnats-tjek:</strong> Sat til 16 timer (<code>(endMins - startMins) &gt; 16 * 60</code>) i <code>app.js</code> linje 3009 (og tilsvarende i vagtrapportens timeberegning på linje 3398).</li>
+                        <li><strong>Maksimumlængde og live-tæller på Noter:</strong> Grænsen styres øverst i <code>app.js</code> på linje 29 via <code>const MAX_NOTER_LAENGDE = 450;</code>. Live-tælleren opdateres i <code>opdaterNoterTaeller()</code> (linje 1567–1584, koblet på <code>#noterCharCount</code> i <code>index.html</code> linje 313), og valideringen ved gemning ligger i <code>gemProgram()</code> på linje 3238–3253.</li>
+                        <li><strong>Navne-sikkerhedsnet på personfelter:</strong> Ligger samlet i <code>app.js</code> linje 2866–3157 (<code>erGyldigtNavneOrd()</code>, <code>erGyldigtFuldtPersonnavn()</code>, <code>findKendteNavneKandidater()</code> og <code>validerOgRensPersonaleFelter()</code>). Listen over tilladte små mellemord (<code>af</code>, <code>von</code>, <code>van</code>, <code>de</code>, <code>el</code> m.fl.) kan udvides på linje 2896–2899.</li>
+                        <li><strong>Rolletjek på EFP-reportager:</strong> Ligger i <code>app.js</code> → <code>gemProgram()</code> på linje 3258–3305 og udløses, når <code>Unit === 'EFP'</code>, <code>Programtitel</code> indeholder <code>"reportage"</code>, og <code>Kommentator</code>-feltet udfyldes eller ændres.</li>
+                        <li><strong>Standardvarigheder pr. sportsgren:</strong> Rettes eller udvides i <code>app.js</code> → <code>autoUdfyldSluttid()</code> → <code>hentVarighed(sport, titel)</code> (linje 4258–4268).</li>
+                        <li><strong>Optaktsregler (TX):</strong> Ligger i regel-arrayet <code>optaktRegler</code> i <code>app.js</code> → <code>hentAftaltOptaktMinutter()</code> (linje 4317–4345).</li>
+                        <li><strong>Maksimal programvarighed ved midnats-tjek:</strong> Sat til 16 timer (<code>(endMins - startMins) &gt; 16 * 60</code>) i <code>app.js</code> linje 3198 (og tilsvarende i vagtrapportens timeberegning på linje 3603).</li>
                     </ul>
                 </div>
             </section>
@@ -1340,8 +1344,8 @@
                 <div class="tech-note">
                     <div class="tech-note-header">⚙️ Maskinrum &amp; Kodeparametre – Teknisk Info &amp; E2E</div>
                     <ul>
-                        <li><strong>Audio Layout-valgmuligheder:</strong> Hentes fra kolonnen <code>Audio layout</code> i fanen <code>Dropdowns</code> i Google Sheets (koblet på <code>#liste-Audio layout</code> i <code>index.html</code> linje 543).</li>
-                        <li><strong>UTC-til-dansk-tid konvertering:</strong> Håndteres med <code>Europe/Copenhagen</code> tidszone i <code>calcE2ETime()</code> (<code>app.js</code> linje 1552–1594) og <code>konverterUtcTilDanskDatoTid()</code> (linje 887–921), mens de virtuelle tabelrækker opbygges i <code>opdaterVisning()</code> (linje 1329–1415).</li>
+                        <li><strong>Audio Layout-valgmuligheder:</strong> Hentes fra kolonnen <code>Audio layout</code> i fanen <code>Dropdowns</code> i Google Sheets (koblet på <code>#liste-Audio layout</code> i <code>index.html</code> linje 546).</li>
+                        <li><strong>UTC-til-dansk-tid konvertering:</strong> Håndteres med <code>Europe/Copenhagen</code> tidszone i <code>calcE2ETime()</code> (<code>app.js</code> linje 1722–1764) og <code>konverterUtcTilDanskDatoTid()</code> (linje 888–922), mens de virtuelle tabelrækker opbygges i <code>opdaterVisning()</code> (linje 1330–1416).</li>
                         <li><strong>Farvetoner på deaktiverede knapper på E2E-rækker:</strong> Stilles nederst i <code>style.css</code> (linje 473–490) for <code>.toggle-btn:disabled</code> (<code>#d3d6da</code>), <code>.rediger-btn:disabled</code> (<code>#cadbce</code>), <code>.kopier-btn:disabled</code> (<code>#c9d5e3</code>) og <code>.slet-btn:disabled</code> (<code>#e3cdcf</code>).</li>
                     </ul>
                 </div>
@@ -1444,8 +1448,8 @@
                 <div class="tech-note">
                     <div class="tech-note-header">⚙️ Maskinrum &amp; Kodeparametre – Advarsler &amp; Overlap</div>
                     <ul>
-                        <li><strong>14-dages grænsen for bemandingsikonet:</strong> Styres i <code>app.js</code> → <code>skalViseAdvarsel()</code> på linje 1885: <code>if (dageTilNaesteMaaned &gt; 14) return false;</code>.</li>
-                        <li><strong>60-minutters transportmargin på OB 7 / OB 9:</strong> Styres af konstanten <code>const OB_TRANSPORT_MARGIN_MIN = 60;</code> øverst i overlap-blokken i <code>app.js</code> → <code>tegnTabel()</code> på linje 2203 (selve de 4 regler ligger på linje 2281–2304).</li>
+                        <li><strong>14-dages grænsen for bemandingsikonet:</strong> Styres i <code>app.js</code> → <code>skalViseAdvarsel()</code> på linje 2055: <code>if (dageTilNaesteMaaned &gt; 14) return false;</code>.</li>
+                        <li><strong>60-minutters transportmargin på OB 7 / OB 9:</strong> Styres af konstanten <code>const OB_TRANSPORT_MARGIN_MIN = 60;</code> øverst i overlap-blokken i <code>app.js</code> → <code>tegnTabel()</code> på linje 2373 (selve de 4 regler ligger på linje 2451–2474).</li>
                         <li><strong>Størrelse, farve og blink-hastighed på firkanterne:</strong> Ligger i <code>style.css</code> under <code>.overlap-indicator</code> og <code>.overlap-indicator-yellow</code> (linje 407–437, aktuelt <code>8px × 8px</code> og <code>2s</code> blink-cyklus).</li>
                     </ul>
                 </div>
@@ -1602,7 +1606,7 @@
                     <ul>
                         <li><strong>Sling iCal-URL og 90-dages horisont:</strong> Ligger i <code>Apps Script</code> → <code>opdaterMCRVagterFraSling()</code> på linje 1132 (<code>icalUrl</code>) og linje 1156 (<code>90 * 24 * 60 * 60 * 1000</code>). Ordlisten til OB-vogne ligger i <code>normaliserSlingObEnhed()</code> på linje 1311–1340.</li>
                         <li><strong>Basketliga-parametre (ved ny sæson eller slutspil):</strong> Ligger samlet i <code>Apps Script</code> linje 2299–2303: <code>BASKETLIGA_RAPPORT_EMAIL</code> (<code>"ba@sport-live.dk"</code>), <code>BASKETLIGA_SEASON_UUID</code> (<code>"fg7gxxmm0w"</code>), <code>BASKETLIGA_SERIES_UUID</code> (<code>"m1ay3mpa4t"</code>), <code>BASKETLIGA_GAMETYPE_UUID</code> (<code>"aprlbjgxlp"</code> for Grundspil) og <code>BASKETLIGA_SAESON_START</code> (<code>"2026-08-01"</code>).</li>
-                        <li><strong>10-minutters interval og kl. 04.00-grænse i browseren:</strong> Ligger i <code>app.js</code> på linje 4333 (<code>nu.getHours() &gt;= 4</code>) og linje 4375 (<code>600000</code> millisekunder = 10 min.).</li>
+                        <li><strong>10-minutters interval og kl. 04.00-grænse i browseren:</strong> Ligger i <code>app.js</code> på linje 4538 (<code>nu.getHours() &gt;= 4</code>) og linje 4580 (<code>600000</code> millisekunder = 10 min.).</li>
                     </ul>
                 </div>
             </section>
@@ -1641,62 +1645,74 @@
                                 <td><code>https://script.google.com/.../exec</code></td>
                             </tr>
                             <tr>
+                                <td>Maks. antal anslag i feltet <em>Noter</em></td>
+                                <td><code>app.js</code> (linje 29 &amp; 3242)</td>
+                                <td><code>const MAX_NOTER_LAENGDE</code></td>
+                                <td><code>450</code> anslag inkl. mellemrum</td>
+                            </tr>
+                            <tr>
+                                <td>2-linjers note-afkortning med <em>Se mere</em></td>
+                                <td><code>app.js</code> (linje 1489–1565)</td>
+                                <td><code>tilpasNoterIDetaljeRaekke()</code> / <code>foldNoteUd()</code></td>
+                                <td>Maks. <code>2</code> linjer (<code>1</code> under premieredato)</td>
+                            </tr>
+                            <tr>
                                 <td>Hvornår <code>!</code>-advarsel tænder for næste måned</td>
-                                <td><code>app.js</code> (linje 1885)</td>
+                                <td><code>app.js</code> (linje 2055)</td>
                                 <td><code>skalViseAdvarsel()</code> → <code>dageTilNaesteMaaned &gt; 14</code></td>
                                 <td><code>14</code> dage før månedsskift</td>
                             </tr>
                             <tr>
                                 <td>Transportmargin for OB 7 / OB 9 mellem lokationer</td>
-                                <td><code>app.js</code> (linje 2203)</td>
+                                <td><code>app.js</code> (linje 2373)</td>
                                 <td><code>const OB_TRANSPORT_MARGIN_MIN</code></td>
                                 <td><code>60</code> minutter efter <code>Sluttid</code></td>
                             </tr>
                             <tr>
                                 <td>Farver på kanal-badges i tabellen</td>
-                                <td><code>app.js</code> (linje 2413–2423)</td>
+                                <td><code>app.js</code> (linje 2583–2593)</td>
                                 <td><code>tegnTabel()</code> → <code>badgeBg</code></td>
                                 <td>Hex-koder (f.eks. <code>#dc5e11</code>)</td>
                             </tr>
                             <tr>
                                 <td>Farver på <em>I dag</em> og <em>I morgen</em></td>
-                                <td><code>app.js</code> (linje 2477 &amp; 2480)</td>
+                                <td><code>app.js</code> (linje 2651 &amp; 2654)</td>
                                 <td><code>datoCelleStyle</code> (<code>erIdag</code> / <code>erImorgen</code>)</td>
                                 <td><code>#a3d9b1</code> (grøn) / <code>#ffe58f</code> (gul)</td>
                             </tr>
                             <tr>
                                 <td>Navne-sikkerhedsnet &amp; tilladte mellemord</td>
-                                <td><code>app.js</code> (linje 2705–2968)</td>
+                                <td><code>app.js</code> (linje 2894–3157)</td>
                                 <td><code>erGyldigtNavneOrd()</code> / <code>validerOgRensPersonaleFelter()</code></td>
                                 <td>Fornavn + efternavn m. versal + ét-kliks forslag</td>
                             </tr>
                             <tr>
                                 <td>Rolletjek på EFP-reportager (Kommentator → Reporter)</td>
-                                <td><code>app.js</code> (linje 3053–3100)</td>
+                                <td><code>app.js</code> (linje 3258–3305)</td>
                                 <td><code>gemProgram()</code> → <code>includes('reportage')</code></td>
                                 <td><code>Unit === 'EFP'</code> + <code>reportage</code> i titel</td>
                             </tr>
                             <tr>
                                 <td>Standardvarigheder pr. sportsgren (auto-sluttid)</td>
-                                <td><code>app.js</code> (linje 4053–4063)</td>
+                                <td><code>app.js</code> (linje 4258–4268)</td>
                                 <td><code>autoUdfyldSluttid()</code> → <code>hentVarighed()</code></td>
                                 <td><code>60–180</code> minutter</td>
                             </tr>
                             <tr>
                                 <td>Automatisk optakt (TX) på SPORT LIVE</td>
-                                <td><code>app.js</code> (linje 4123–4137)</td>
+                                <td><code>app.js</code> (linje 4328–4342)</td>
                                 <td><code>hentAftaltOptaktMinutter()</code> → <code>optaktRegler</code></td>
                                 <td><code>30</code>, <code>20</code> og <code>10</code> minutter</td>
                             </tr>
                             <tr>
                                 <td>Årstals-rækkevidde i toppen af siden</td>
-                                <td><code>app.js</code> (linje 4195)</td>
+                                <td><code>app.js</code> (linje 4400)</td>
                                 <td><code>for (let a = 2026; a &lt;= aktueltAar + 2; a++)</code></td>
                                 <td>Fra <code>2026</code> til <code>aktuelt år + 2</code></td>
                             </tr>
                             <tr>
                                 <td>Baggrundsopdatering &amp; natlig reload i browser</td>
-                                <td><code>app.js</code> (linje 4333 &amp; 4375)</td>
+                                <td><code>app.js</code> (linje 4538 &amp; 4580)</td>
                                 <td><code>nu.getHours() &gt;= 4</code> / <code>600000</code></td>
                                 <td>Kl. <code>04:00</code> / hvert <code>10.</code> minut</td>
                             </tr>

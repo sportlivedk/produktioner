@@ -26,7 +26,7 @@ let pendingTechInfoForNewProgram = null;
 
 let lastAutoSluttidContext = null; // Tilføjet: Holder styr på forrige værdier for auto-sluttid
 let txAutoStyret = true; // Holder styr på, om TX må udfyldes/opdateres automatisk
-const MAX_NOTER_LAENGDE = 450; // Maks. antal anslag (inkl. mellemrum) i feltet Noter
+const MAX_NOTER_LAENGDE = 450; // Maks. antal anslag inkl. mellemrum i feltet Noter
 
 function hentFormularState() {
     const data = {};
@@ -422,8 +422,8 @@ function afslutLogin() {
     if (document.getElementById('btnMineVagter')) document.getElementById('btnMineVagter').style.display = "none";
     if (brugerRolle === "Superadmin") visKunMineVagter = false;
     document.getElementById('loginOverlay').style.display = "none";
-    document.getElementById('userInfoContainer').style.display = "block";
     document.getElementById('displayUsername').textContent = aktueltNavn;
+    document.getElementById('userInfoContainer').style.display = "block";
     loadProgrammer();
 }
 

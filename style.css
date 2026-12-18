@@ -376,7 +376,7 @@
 
             .user-info-text { font-size: 12px !important; margin-top: 0; margin-bottom: 4px !important; width: 100%; text-align: left !important; padding-left: 4px !important; }
             
-            .profil-link, .desktop-only-divider { display: none !important; }
+            .profil-link, .help-link, .desktop-only-divider { display: none !important; }
 
             .detail-container { flex-direction: column; gap: 8px; background-color: white; border: 1px solid #e1e4e8; border-radius: 6px; border-top: 4px solid #28a745; padding: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
             .detail-card { border: none !important; padding: 0 !important; box-shadow: none !important; background-color: transparent !important; }

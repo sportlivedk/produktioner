@@ -991,7 +991,7 @@
                 <div class="arch-flow">
                     <div class="arch-box">
                         <h5>1. Webflade &amp; Hjælp</h5>
-                        <p>Tilgås direkte i browseren på computer, tablet og mobil. Øverst til højre finder du genvejene <strong>Profil</strong>, <strong>Log ud</strong> og <strong>Hjælp</strong> (som altid åbner denne brugerguide i en ny fane).</p>
+                        <p>Tilgås direkte i browseren på computer, tablet og mobil. Øverst til højre på computer finder du genvejene <strong>Profil</strong>, <strong>Log ud</strong> og <strong>Hjælp</strong> (som åbner denne brugerguide i en ny fane; på mobil vises kun <strong>Log ud</strong>).</p>
                     </div>
                     <div class="arch-box">
                         <h5>2. Central produktionsdatabase</h5>
@@ -1018,7 +1018,7 @@
                     </div>
                 </div>
 
-                <p>Når du åbner produktionsdatabasen første gang, mødes du direkte af login-skærmen. Dit login gemmes lokalt i browseren på den pågældende enhed, så du forbliver logget ind, indtil du selv klikker på <strong>Log ud</strong> eller skifter adgangskode. Øverst til højre finder du genvejene <strong style="color:#0056b3;">Profil</strong>, <strong style="color:#dc3545;">Log ud</strong> og <strong style="color:#28a745;">Hjælp</strong> (som åbner denne brugerguide i en ny fane).</p>
+                <p>Når du åbner produktionsdatabasen første gang, mødes du direkte af login-skærmen. Dit login gemmes lokalt i browseren på den pågældende enhed, så du forbliver logget ind, indtil du selv klikker på <strong>Log ud</strong> eller skifter adgangskode. Øverst til højre på computer finder du genvejene <strong style="color:#0056b3;">Profil</strong>, <strong style="color:#dc3545;">Log ud</strong> og <strong style="color:#28a745;">Hjælp</strong> (som åbner denne brugerguide i en ny fane; på mobil vises kun <strong style="color:#dc3545;">Log ud</strong>).</p>
 
                 <h4>Rettigheder fordelt på de tre brugerroller</h4>
                 <div class="table-wrap">
@@ -1144,6 +1144,7 @@
                 <h4>Detaljekortet (klik på en række) &amp; mobilvisning</h4>
                 <ul>
                     <li><strong>Klik på en programrække</strong> (eller knappen <span class="ui-btn-demo" style="background:#6c757d;">▼</span>) for at folde programmets tre informationskort ud: <strong>Personale</strong> (blå top), <strong>Tekniske specifikationer</strong> (grøn top) og <strong>Ekstra information</strong> (orange top med automatisk udregnet varighed, link til produktionsplan og klikbare links i noter).</li>
+                    <li><strong>Kompakte noter med "Se mere":</strong> Fylder teksten i <em>Noter</em> mere end 2 linjer i boksen <em>Ekstra information</em> (eller mere end 1 linje under <em>"Programsat første gang..."</em> på en <code>Optagelse</code>), afkortes noten automatisk med <code>...</code> og linket <strong style="color:#0056b3;">Se mere</strong>. Klik på <em>Se mere</em> (eller selve noteteksten) for at folde hele noten ud, mens direkte weblinks i teksten fortsat er klikbare. Når rækken lukkes og åbnes igen, vises noten atter på 2 linjer.</li>
                     <li><strong>Kompakt Unit-visning:</strong> I selve tabelrækken forkortes <code>Nowtek OB1</code> og <code>Nowtek OB2</code> til <code>NOWTEK</code> af hensyn til pladsen, mens det fulde enhedsnavn vises inde i detaljekortet under <em>Tekniske specifikationer</em>.</li>
                     <li><strong>Mobilvisning (skærme op til 900 px):</strong> På mobil tilpasses tabellen automatisk til fire hurtige kolonner (<em>Dato</em>, <em>Tid</em>, <em>Kanal</em> og <em>Sportsgren</em>), og et tryk på rækken viser programtitel og alle detaljer. <strong>Swipe til højre</strong> på tabellen for at vise kolonnen <em>Ugedag</em>, og <strong>swipe til venstre</strong> for at skjule den igen.</li>
                 </ul>
@@ -1171,6 +1172,7 @@
                     <li><strong>5 påkrævede minimumsfelter:</strong> Du skal altid udfylde <strong>Dato</strong>, <strong>Kanal</strong>, <strong>Unit</strong>, <strong>Sportsgren</strong> og <strong>Programtitel</strong>. Kender du endnu ikke den konkrete OB-vogn eller afviklingsboks, vælger du blot <code>OB</code> eller <code>BOKS</code> fra listen.</li>
                     <li><strong>Låste valglister:</strong> Felterne <em>Kanal</em>, <em>Sportsgren</em>, <em>Unit</em>, <em>Format</em> og <em>RX</em> tillader kun værdier, der findes i systemets dropdown-liste, så slåfejl ikke kan ødelægge filtre og statistik.</li>
                     <li><strong>Tid vs. TX:</strong> <strong>Tid</strong> er selve kampens/begivenhedens officielle starttidspunkt. <strong>TX</strong> er tidspunktet, hvor udsendelsen eller optakten går i luften. Systemet forhindrer, at <code>TX</code> sættes senere end <code>Tid</code> (med automatisk undtagelse, hvis optakten starter kort før midnat til en kamp lige efter kl. 00.00), og advarer hvis varigheden overstiger 16 timer, eller hvis to programmer kolliderer på præcis samme dato og <code>Tid</code> på <code>SPORT LIVE</code>.</li>
+                    <li><strong>Maks. 450 anslag i Noter:</strong> Feltet <em>Noter</em> er beregnet til korte bemærkninger eller links og tillader højst <strong>450 anslag</strong> (inkl. mellemrum). Når du skriver i feltet, vises en live-tæller (<code>X / 450 anslag</code>) over højre hjørne, som skifter til rød ved overskridelse, og systemet spærrer for gemning med besked om at forkorte teksten eller linke til et eksternt dokument.</li>
                 </ul>
 
                 <h4>Sikkerhedsnet på personfelter &amp; EFP-reportager</h4>
