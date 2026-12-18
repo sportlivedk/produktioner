@@ -3027,6 +3027,55 @@ async function gemProgram() {
     const personaleOk = await validerOgRensPersonaleFelter(valgtUnit);
     if (!personaleOk) return;
 
+    // Sikkerhedsnet for EFP-reportager: Spørg om en indtastet kommentator/vært skal flyttes til Reporter
+    const kommInputEl = document.getElementById('Kommentator');
+    const repInputEl = document.getElementById('Reporter');
+    const aktuelKommVal = kommInputEl ? kommInputEl.value.trim() : '';
+    const aktuelRepVal = repInputEl ? repInputEl.value.trim() : '';
+
+    if (
+        String(valgtUnit || '').trim().toUpperCase() === 'EFP' &&
+        String(valgtProgramtitel || '').toLowerCase().includes('reportage') &&
+        aktuelKommVal !== '' &&
+        !erPersonPladsholderEllerFeed(aktuelKommVal)
+    ) {
+        const eksisterendeProg = rowId
+            ? alleProgrammerGlobal.find(p => String(p.RowId) === String(rowId))
+            : null;
+        const tidligereKomm = eksisterendeProg
+            ? String(eksisterendeProg["Kommentator"] || '').replace(/\s+/g, ' ').trim()
+            : '';
+        const kommErNyEllerAendret = !eksisterendeProg || (aktuelKommVal.toLowerCase() !== tidligereKomm.toLowerCase());
+        const harAlleredeReporter = (aktuelRepVal !== '' && !erPersonPladsholderEllerFeed(aktuelRepVal));
+
+        if (kommErNyEllerAendret || !harAlleredeReporter) {
+            const skiftTilReporter = await visCustomDialog(
+                'Du har tilføjet en kommentator/vært, men dette program er en reportage.\n\nVil du ændre rollen til reporter?',
+                'confirm',
+                'Ja, ændr til reporter',
+                'Nej, behold'
+            );
+
+            if (skiftTilReporter && kommInputEl && repInputEl) {
+                if (!harAlleredeReporter) {
+                    repInputEl.value = aktuelKommVal;
+                } else {
+                    const eksisterendeListe = aktuelRepVal.split(/[,\/]/).map(s => s.trim()).filter(Boolean);
+                    const eksisterendeLower = eksisterendeListe.map(s => s.toLowerCase());
+                    const nyeNavne = aktuelKommVal.split(/[,\/]/).map(s => s.trim()).filter(Boolean);
+                    nyeNavne.forEach(n => {
+                        if (!eksisterendeLower.includes(n.toLowerCase())) {
+                            eksisterendeListe.push(n);
+                            eksisterendeLower.push(n.toLowerCase());
+                        }
+                    });
+                    repInputEl.value = eksisterendeListe.join(', ');
+                }
+                kommInputEl.value = '';
+            }
+        }
+    }
+
     // Tjek om indtastet TX afviger fra den aftalte optaktsvarighed (kun for SPORT LIVE og kun når TX er udfyldt)
     if (valgtTX && valgtTid) {
         const aftaltOptakt = hentAftaltOptaktMinutter(valgtKanal, valgtSportsgren, valgtUnit, valgtProgramtitel);
