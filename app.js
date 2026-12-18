@@ -26,6 +26,7 @@ let pendingTechInfoForNewProgram = null;
 
 let lastAutoSluttidContext = null; // Tilføjet: Holder styr på forrige værdier for auto-sluttid
 let txAutoStyret = true; // Holder styr på, om TX må udfyldes/opdateres automatisk
+const MAX_NOTER_LAENGDE = 500; // Maks. antal anslag (inkl. mellemrum) i feltet Noter
 
 function hentFormularState() {
     const data = {};
@@ -1423,6 +1424,173 @@ function opdaterVisning() {
     tegnTabel(raekkerTilTabel);
 }
 
+// --- HJÆLPEFUNKTIONER TIL NOTER (2 LINJER + "SE MERE" OG TEGNTÆLLER) ---
+function escapeNoteHtml(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function formaterNoteUdsnit(raaTekst, maxTegn = null) {
+    const tekst = String(raaTekst || '');
+    if (tekst === '') return '';
+
+    const urlRegex = /(https?:\/\/[^\s]+)/g;
+    const urlSpans = [];
+    let match;
+    while ((match = urlRegex.exec(tekst)) !== null) {
+        urlSpans.push({ start: match.index, end: match.index + match[0].length, url: match[0] });
+    }
+
+    let graense = (maxTegn === null) ? tekst.length : Math.min(maxTegn, tekst.length);
+
+    if (maxTegn !== null && graense < tekst.length) {
+        const midtIUrl = urlSpans.some(sp => sp.start < graense && graense < sp.end);
+        if (!midtIUrl) {
+            let wsIdx = -1;
+            for (let i = graense; i >= 0; i--) {
+                if (/\s/.test(tekst[i])) {
+                    wsIdx = i;
+                    break;
+                }
+            }
+            if (wsIdx > 0) {
+                graense = wsIdx;
+            }
+        }
+    }
+
+    const udsnit = (maxTegn === null)
+        ? tekst
+        : tekst.slice(0, graense).replace(/[\s,.;:\-]+$/, '');
+
+    const effLen = udsnit.length;
+    if (effLen === 0) return '';
+
+    let html = '';
+    let pos = 0;
+    for (const sp of urlSpans) {
+        if (sp.start >= effLen) break;
+        if (sp.start > pos) {
+            html += escapeNoteHtml(udsnit.slice(pos, sp.start)).replace(/\r?\n/g, '<br>');
+        }
+        const synligUrl = udsnit.slice(sp.start, Math.min(sp.end, effLen));
+        html += `<a href="${escapeNoteHtml(sp.url)}" target="_blank" rel="noopener" class="noter-url-link" style="color: #0056b3; text-decoration: underline; word-break: break-all;">${escapeNoteHtml(synligUrl)}</a>`;
+        pos = Math.min(sp.end, effLen);
+    }
+    if (pos < effLen) {
+        html += escapeNoteHtml(udsnit.slice(pos, effLen)).replace(/\r?\n/g, '<br>');
+    }
+    return html;
+}
+
+function tilpasNoterIDetaljeRaekke(trDetail, bevarUdvidet = false) {
+    if (!trDetail) return;
+    const noterBodyEl = trDetail.querySelector('.noter-body');
+    if (!noterBodyEl) return;
+
+    const raaNote = String(noterBodyEl._rawNote || '');
+    if (!raaNote || raaNote.trim() === '' || raaNote.trim() === '-') return;
+
+    if (bevarUdvidet && noterBodyEl._erFoldetUd) return;
+
+    noterBodyEl._erFoldetUd = false;
+    noterBodyEl.classList.remove('is-collapsed');
+    noterBodyEl.innerHTML = formaterNoteUdsnit(raaNote);
+
+    const compStyle = window.getComputedStyle(noterBodyEl);
+    const fontSize = parseFloat(compStyle.fontSize) || 14;
+    const lineHeightPx = parseFloat(compStyle.lineHeight) || (fontSize * 1.4);
+    const tilladteLinjer = noterBodyEl._harPremiereLinje ? 1 : 2;
+    const maxHojde = Math.ceil(lineHeightPx * (tilladteLinjer + 0.35));
+
+    if (noterBodyEl.scrollHeight <= maxHojde) {
+        return;
+    }
+
+    const seMereSuffix = '... <a href="#" class="noter-se-mere" onclick="foldNoteUd(event, this)">Se mere</a>';
+    let lav = 1;
+    let hoj = raaNote.length;
+    let bedste = 0;
+
+    while (lav <= hoj) {
+        const mid = Math.floor((lav + hoj) / 2);
+        const udsnitHtml = formaterNoteUdsnit(raaNote, mid);
+        noterBodyEl.innerHTML = udsnitHtml ? (udsnitHtml + seMereSuffix) : '<a href="#" class="noter-se-mere" onclick="foldNoteUd(event, this)">Se mere</a>';
+
+        if (noterBodyEl.scrollHeight <= maxHojde) {
+            bedste = mid;
+            lav = mid + 1;
+        } else {
+            hoj = mid - 1;
+        }
+    }
+
+    const endeligtUdsnit = bedste > 0 ? formaterNoteUdsnit(raaNote, bedste) : '';
+    noterBodyEl.innerHTML = endeligtUdsnit
+        ? (endeligtUdsnit + seMereSuffix)
+        : '<a href="#" class="noter-se-mere" onclick="foldNoteUd(event, this)">Se mere</a>';
+    noterBodyEl.classList.add('is-collapsed');
+}
+
+function foldNoteUd(event, el) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    const noterBodyEl = el.classList && el.classList.contains('noter-body') ? el : el.closest('.noter-body');
+    if (!noterBodyEl || noterBodyEl._erFoldetUd) return;
+
+    noterBodyEl.innerHTML = formaterNoteUdsnit(noterBodyEl._rawNote);
+    noterBodyEl.classList.remove('is-collapsed');
+    noterBodyEl._erFoldetUd = true;
+
+    const trDetail = noterBodyEl.closest('.detail-row');
+    if (trDetail) {
+        setTimeout(() => {
+            const container = document.querySelector('.table-container');
+            if (!container) return;
+            const detailRect = trDetail.getBoundingClientRect();
+            const containerRect = container.getBoundingClientRect();
+            if (detailRect.bottom > containerRect.bottom) {
+                container.scrollBy({
+                    top: (detailRect.bottom - containerRect.bottom) + 15,
+                    behavior: 'smooth'
+                });
+            }
+        }, 30);
+    }
+}
+
+function opdaterNoterTaeller() {
+    const noterEl = document.getElementById('Noter');
+    const countEl = document.getElementById('noterCharCount');
+    if (!noterEl || !countEl) return;
+
+    const antal = noterEl.value.length;
+    if (antal === 0) {
+        countEl.textContent = '';
+        countEl.classList.remove('limit-exceeded');
+        noterEl.classList.remove('input-limit-exceeded');
+        return;
+    }
+
+    countEl.textContent = `${antal} / ${MAX_NOTER_LAENGDE} anslag`;
+    const overskredet = antal > MAX_NOTER_LAENGDE;
+    countEl.classList.toggle('limit-exceeded', overskredet);
+    noterEl.classList.toggle('input-limit-exceeded', overskredet);
+}
+
+window.addEventListener('resize', () => {
+    document.querySelectorAll('.detail-row').forEach(row => {
+        if (row.style.display === 'table-row') {
+            tilpasNoterIDetaljeRaekke(row, true);
+        }
+    });
+});
+
 function toggleDetails(btn) {
     const trMain = btn.closest('tr');
     const trDetail = trMain.nextElementSibling;
@@ -1441,6 +1609,7 @@ function toggleDetails(btn) {
     if (isOpening) {
         trDetail.style.display = 'table-row';
         btn.textContent = '▲'; 
+        tilpasNoterIDetaljeRaekke(trDetail);
         
         setTimeout(() => {
             const container = document.querySelector('.table-container');
@@ -1476,6 +1645,7 @@ function toggleDetailsFromRow(event, row) {
         trDetail.style.display = 'table-row';
         const btn = row.querySelector('.toggle-btn');
         if (btn) btn.textContent = '▲';
+        tilpasNoterIDetaljeRaekke(trDetail);
         
         setTimeout(() => {
             const container = document.querySelector('.table-container');
@@ -2431,25 +2601,29 @@ function tegnTabel(programmer) {
 
         let kanalDisplay = kanalNavn !== '' ? `<span class="kanal-badge" style="background-color: ${badgeBg}; color: ${badgeFg}; --mobile-color: ${mobileColor};"><span class="kanal-desktop">${kanalNavn}</span><span class="kanal-mobile" style="display:none;">${kanalKort}</span></span>` : '';
 
-        let noterTekst = String(program["Link / Noter"] || '');
-        let formateretNoter = noterTekst;
-        if (noterTekst !== '') {
-            const urlRegex = /(https?:\/\/[^\s]+)/g;
-            formateretNoter = noterTekst.replace(urlRegex, url => `<a href="${url}" target="_blank" style="color: #0056b3; text-decoration: underline; word-break: break-all;">${url}</a>`);
-        }
+        const noterTekst = String(program["Link / Noter"] || '');
+        const harRigtigNote = (noterTekst.trim() !== '' && noterTekst.trim() !== '-');
+        let harPremiereLinje = false;
+        let premHtml = '';
 
         if (String(program["Kanal"]) === 'Optagelse' && program["Premieredato"]) {
             const premParts = String(program["Premieredato"]).split('-');
             if (premParts.length === 3) {
+                harPremiereLinje = true;
                 const premDatoFormat = premParts[2] + "/" + premParts[1] + "/" + premParts[0];
-                const premTekst = `<span style="color: #000000; font-weight: 500;">Programsat første gang ${premDatoFormat}.</span>`;
-
-                if (formateretNoter === '-' || formateretNoter.trim() === '') {
-                    formateretNoter = premTekst;
-                } else {
-                    formateretNoter = `<div style="margin-bottom: 4px;">${premTekst}</div>` + formateretNoter;
-                }
+                premHtml = `<span style="color: #000000; font-weight: 500;">Programsat første gang ${premDatoFormat}.</span>`;
             }
+        }
+
+        let formateretNoter = '';
+        if (harPremiereLinje && harRigtigNote) {
+            formateretNoter = `<div style="margin-bottom: 4px;">${premHtml}</div><div class="noter-body">${formaterNoteUdsnit(noterTekst)}</div>`;
+        } else if (harPremiereLinje) {
+            formateretNoter = premHtml;
+        } else if (harRigtigNote) {
+            formateretNoter = `<div class="noter-body">${formaterNoteUdsnit(noterTekst)}</div>`;
+        } else {
+            formateretNoter = escapeNoteHtml(noterTekst);
         }
 
         let visProgramtitel = program["Programtitel"] ? String(program["Programtitel"]).trim() : '';
@@ -2662,12 +2836,27 @@ function tegnTabel(programmer) {
                             <div class="detail-list-item"><span class="detail-label">Lokation:</span> <span class="detail-value">${pSted}</span></div>
                             <div class="detail-list-item"><span class="detail-label">Estimeret varighed:</span> <span class="detail-value">${sendetidsrumDisplay}</span></div>
                             <div class="detail-list-item"><span class="detail-label">Produktionsplan:</span> <span class="detail-value">${pPlanDisplay}</span></div>
-                            <div class="detail-list-item"><span class="detail-label">Noter:</span> <span class="detail-value" style="color: #000000; text-align: right; max-width: 75%; word-break: break-word;">${formateretNoter}</span></div>
+                            <div class="detail-list-item"><span class="detail-label">Noter:</span> <div class="detail-value noter-value">${formateretNoter}</div></div>
                         </div>
                     </div>
                 </div>
             </td>
         `;
+
+        if (harRigtigNote) {
+            const noterBodyEl = trDetail.querySelector('.noter-body');
+            if (noterBodyEl) {
+                noterBodyEl._rawNote = noterTekst;
+                noterBodyEl._harPremiereLinje = harPremiereLinje;
+                noterBodyEl._erFoldetUd = false;
+                noterBodyEl.onclick = function(e) {
+                    if (!this._erFoldetUd) {
+                        if (e.target.closest('a.noter-url-link')) return;
+                        foldNoteUd(e, this);
+                    }
+                };
+            }
+        }
 
         tbody.appendChild(trMain);
         tbody.appendChild(trDetail);
@@ -3044,6 +3233,22 @@ async function gemProgram() {
                 }
             }
         }
+    }
+
+    // Tjek maksimumlængde på feltet Noter
+    const noterInputEl = document.getElementById('Noter');
+    if (noterInputEl) {
+        const trimmetNoter = noterInputEl.value.trim();
+        if (trimmetNoter.length > MAX_NOTER_LAENGDE) {
+            await visCustomDialog(
+                `Du kan højst tilføje en note på ${MAX_NOTER_LAENGDE} anslag (din tekst fylder aktuelt ${trimmetNoter.length} anslag).\n\nGå tilbage og forkort teksten, eller gem den i et eksternt dokument og indsæt et link i feltet Noter.`,
+                'alert'
+            );
+            noterInputEl.focus();
+            return;
+        }
+        noterInputEl.value = trimmetNoter;
+        opdaterNoterTaeller();
     }
 
     // Tjek at udfyldte personfelter (Producer/Fotograf, Kommentator/vært, Ekspert/gæst, Reporter) indeholder gyldige fulde navne
@@ -4425,6 +4630,7 @@ function opdaterProducerLabel() {
 
 function openModal() {
     opdaterProducerLabel();
+    opdaterNoterTaeller();
     initAutoTXState();
     modal.style.display = "block";
 }
