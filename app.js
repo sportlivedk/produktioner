@@ -617,7 +617,7 @@ function updateSignalHeader() {
     document.getElementById('signalHeaderText').textContent = valgteSignaler || 'Vælg...';
 }
 
-function visCustomDialog(message, type) {
+function visCustomDialog(message, type, yesText, noText) {
     return new Promise((resolve) => {
         const overlay = document.getElementById('customDialog');
         const msgEl = document.getElementById('dialogMessage');
@@ -629,18 +629,18 @@ function visCustomDialog(message, type) {
         if (type === 'alert') {
             const btnOk = document.createElement('button');
             btnOk.className = 'btn-dialog primary';
-            btnOk.textContent = 'OK';
+            btnOk.textContent = yesText || 'OK';
             btnOk.onclick = () => { overlay.style.display = 'none'; resolve(true); };
             actionsEl.appendChild(btnOk);
         } else if (type === 'confirm') {
             const btnNo = document.createElement('button');
             btnNo.className = 'btn-dialog secondary';
-            btnNo.textContent = 'Nej, annuller';
+            btnNo.textContent = noText || 'Nej, annuller';
             btnNo.onclick = () => { overlay.style.display = 'none'; resolve(false); };
             
             const btnYes = document.createElement('button');
             btnYes.className = 'btn-dialog primary';
-            btnYes.textContent = 'Ja, fortsæt';
+            btnYes.textContent = yesText || 'Ja, fortsæt';
             btnYes.onclick = () => { overlay.style.display = 'none'; resolve(true); };
             
             actionsEl.appendChild(btnNo);
@@ -2652,6 +2652,294 @@ function tegnTabel(programmer) {
     });
 }
 
+// --- VALIDERING OG SIKKERHEDSNET FOR PERSONALE-NAVNEFELTER ---
+function erBogstavTegn(ch) {
+    return Boolean(ch) && ch.toLowerCase() !== ch.toUpperCase();
+}
+
+function erStortBogstavTegn(ch) {
+    return erBogstavTegn(ch) && ch === ch.toUpperCase();
+}
+
+function erPersonPladsholderEllerFeed(tekst) {
+    const low = String(tekst || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    if (['-', 'n/a', 'tba', 'tbc', 'ingen'].includes(low)) return true;
+    if (low.includes('fra feed') || low.includes('feed fra')) return true;
+    return false;
+}
+
+function normaliserPersonPladsholder(tekst) {
+    const ren = String(tekst || '').replace(/\s+/g, ' ').trim();
+    const low = ren.toLowerCase();
+    if (low === 'n/a') return 'N/A';
+    if (low === 'tba') return 'TBA';
+    if (low === 'tbc') return 'TBC';
+    if (low === 'ingen') return 'Ingen';
+    if (low === '-') return '-';
+    return ren;
+}
+
+function erGyldigtNavneOrd(ord, erKantOrd) {
+    if (!ord) return false;
+    const tilladteMellemord = [
+        'af', 'von', 'van', 'de', 'del', 'della', 'da', 'di', 'du',
+        'la', 'le', 'ten', 'ter', 'den', 'der', 'al', 'el', 'bin', 'st', 'st.'
+    ];
+    if (!erKantOrd && tilladteMellemord.includes(ord.toLowerCase())) {
+        return true;
+    }
+
+    // Tillad forbogstavs-initialer med punktum (f.eks. "C." i "Bjørn C. Lind" eller "J.R.")
+    if (ord.endsWith('.')) {
+        const initDele = ord.slice(0, -1).split('.');
+        if (initDele.length >= 1 && initDele.every(d => Array.from(d).length === 1 && erStortBogstavTegn(d))) {
+            return true;
+        }
+    }
+
+    // Opdel sammensatte navne ved bindestreg eller apostrof (f.eks. "Anne-Marie", "O'Neill")
+    const led = ord.split(/[-'’]/);
+    if (led.some(l => l === '')) return false;
+
+    for (const del of led) {
+        const renDel = (del.endsWith('.') && Array.from(del).length >= 3) ? del.slice(0, -1) : del;
+        const tegn = Array.from(renDel);
+        if (tegn.length === 0) return false;
+        if (!tegn.every(erBogstavTegn)) return false;
+        if (!erStortBogstavTegn(tegn[0])) return false;
+
+        // Afvis ord skrevet udelukkende med versaler på 3+ bogstaver (f.eks. "HVILLUM"), men tillad korte initialer som "P" eller "CJ"
+        if (tegn.length >= 3 && tegn.every(erStortBogstavTegn)) return false;
+    }
+
+    return true;
+}
+
+function erGyldigtFuldtPersonnavn(navnRaa) {
+    const ren = String(navnRaa || '').replace(/\s+/g, ' ').trim();
+    if (!ren) return false;
+
+    const ordListe = ren.split(' ');
+    if (ordListe.length < 2) return false;
+
+    // Mindst ét af ordene skal indeholde minimum 2 bogstaver (så f.eks. "A B" ikke godkendes)
+    const harRigtigtNavneord = ordListe.some(w => Array.from(w).filter(erBogstavTegn).length >= 2);
+    if (!harRigtigtNavneord) return false;
+
+    for (let i = 0; i < ordListe.length; i++) {
+        const erKantOrd = (i === 0 || i === ordListe.length - 1);
+        if (!erGyldigtNavneOrd(ordListe[i], erKantOrd)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+function findKendteNavneKandidater(raaDel, datalistValg) {
+    const q = String(raaDel || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    if (!q) return [];
+
+    const vaskKandidatPool = (liste) => {
+        const set = new Set();
+        const ud = [];
+        (liste || []).forEach(item => {
+            const v = String(item || '').replace(/\s+/g, ' ').trim();
+            if (!v || erPersonPladsholderEllerFeed(v)) return;
+            const k = v.toLowerCase();
+            if (!set.has(k)) {
+                set.add(k);
+                ud.push(v);
+            }
+        });
+        return ud;
+    };
+
+    const primPool = vaskKandidatPool(datalistValg);
+    const ekstraPool = vaskKandidatPool([...primPool, ...(kendteBrugereGlobal || [])]);
+
+    const sogIPool = (pool) => {
+        // 1. Eksakt match på hele navnet uanset store/små bogstaver
+        const eksakte = pool.filter(p => p.toLowerCase() === q);
+        if (eksakte.length > 0) return eksakte;
+
+        const qOrd = q.split(/[\s\-]+/).filter(Boolean);
+        if (qOrd.length === 0) return [];
+
+        // 2. Eksakt match på navneled (f.eks. "hvillum" eller "Hvillum" -> "Henrik Hvillum")
+        const ordMatch = pool.filter(p => {
+            const pOrd = p.toLowerCase().split(/[\s\-]+/).filter(Boolean).map(w => w.replace(/\.$/, ''));
+            return qOrd.every(qw => pOrd.includes(qw.replace(/\.$/, '')));
+        });
+        if (ordMatch.length > 0) return ordMatch;
+
+        // 3. Præfiks-match på navneled ved mindst 3 tegn (f.eks. "hvill" -> "Henrik Hvillum")
+        if (q.length >= 3) {
+            const prefMatch = pool.filter(p => {
+                const pOrd = p.toLowerCase().split(/[\s\-]+/).filter(Boolean);
+                return qOrd.every(qw => pOrd.some(pw => pw.startsWith(qw)));
+            });
+            if (prefMatch.length > 0) return prefMatch;
+        }
+
+        // 4. Delstrengsmatch på enkeltord ved mindst 4 tegn
+        if (qOrd.length === 1 && q.length >= 4) {
+            const subMatch = pool.filter(p => p.toLowerCase().includes(q));
+            if (subMatch.length > 0) return subMatch;
+        }
+
+        return [];
+    };
+
+    const primResultat = sogIPool(primPool);
+    if (primResultat.length > 0) return primResultat;
+    return sogIPool(ekstraPool);
+}
+
+async function validerOgRensPersonaleFelter(valgtUnit) {
+    const erEFP = String(valgtUnit || '').trim().toUpperCase() === 'EFP';
+    const personaleFelter = [
+        { id: 'Producer', label: erEFP ? 'Fotograf' : 'Producer' },
+        { id: 'Kommentator', label: 'Kommentator/vært' },
+        { id: 'Ekspert', label: 'Ekspert/gæst' },
+        { id: 'Reporter', label: 'Reporter' }
+    ];
+
+    for (const felt of personaleFelter) {
+        const inputEl = document.getElementById(felt.id);
+        if (!inputEl) continue;
+
+        const raaVal = inputEl.value.replace(/\s+/g, ' ').trim();
+        if (raaVal === '') {
+            inputEl.value = '';
+            continue;
+        }
+
+        const datalist = document.getElementById('liste-' + felt.id);
+        const gyldigeValg = datalist
+            ? Array.from(datalist.options).map(opt => String(opt.value || '').replace(/\s+/g, ' ').trim()).filter(Boolean)
+            : [];
+
+        // Hvis hele feltets værdi allerede står ordret på dropdown-listen, godkendes den direkte
+        if (gyldigeValg.includes(raaVal)) {
+            inputEl.value = raaVal;
+            continue;
+        }
+        const eksaktListeValg = gyldigeValg.find(v => v.toLowerCase() === raaVal.toLowerCase());
+        if (eksaktListeValg && erPersonPladsholderEllerFeed(raaVal)) {
+            inputEl.value = eksaktListeValg;
+            continue;
+        }
+        if (erPersonPladsholderEllerFeed(raaVal)) {
+            inputEl.value = normaliserPersonPladsholder(raaVal);
+            continue;
+        }
+
+        // Fjern evt. hængende komma eller skråstreg i starten/slutningen og opdel flere personer ved komma eller skråstreg
+        const trimmetSep = raaVal.replace(/^[,\/\s]+|[,\/\s]+$/g, '');
+        if (trimmetSep === '') {
+            await visCustomDialog(
+                `Tjek venligst indtastningen i feltet "${felt.label}".\n\nIndtast et gyldigt navn (fornavn og efternavn med stort begyndelsesbogstav), eller lad feltet stå tomt.`,
+                'alert'
+            );
+            inputEl.focus();
+            return false;
+        }
+
+        const segmenter = trimmetSep.split(/([,\/])/);
+        const rensedeDele = [];
+        const separatorer = [];
+
+        for (let s = 0; s < segmenter.length; s++) {
+            const seg = segmenter[s].trim();
+            if (seg === ',' || seg === '/') {
+                if (rensedeDele.length > separatorer.length) {
+                    separatorer.push(seg === '/' ? ' / ' : ', ');
+                }
+                continue;
+            }
+            if (seg === '') continue;
+
+            // 1. Tjek om leddet står på dropdown-listen eller er en gyldig pladsholder ("N/A", "Engelsk fra feed" osv.)
+            if (gyldigeValg.includes(seg)) {
+                rensedeDele.push(seg);
+                continue;
+            }
+            const eksaktDelFraListe = gyldigeValg.find(v => v.toLowerCase() === seg.toLowerCase());
+            if (eksaktDelFraListe && erPersonPladsholderEllerFeed(seg)) {
+                rensedeDele.push(eksaktDelFraListe);
+                continue;
+            }
+            if (erPersonPladsholderEllerFeed(seg)) {
+                rensedeDele.push(normaliserPersonPladsholder(seg));
+                continue;
+            }
+
+            // 2. Fang hvis to personer er skrevet med "og", "&" eller "+" i stedet for komma
+            if (/\s+(og|&|\+)\s+/i.test(seg)) {
+                await visCustomDialog(
+                    `Tjek venligst "${seg}" i feltet "${felt.label}".\n\nHvis du vil angive flere personer i samme felt, skal navnene adskilles med komma (f.eks. "Henrik Hvillum, Jesper Krone").`,
+                    'alert'
+                );
+                inputEl.focus();
+                return false;
+            }
+
+            // 3. Tjek om det er et gyldigt fuldt navn (fornavn + efternavn med stort begyndelsesbogstav)
+            if (erGyldigtFuldtPersonnavn(seg)) {
+                rensedeDele.push(seg);
+                continue;
+            }
+
+            // 4. Ikke gyldigt format -> Tjek om det matcher en kendt person fra dropdown-listen (f.eks. "hvillum" -> "Henrik Hvillum")
+            const kandidater = findKendteNavneKandidater(seg, gyldigeValg);
+
+            if (kandidater.length === 1) {
+                const forslag = kandidater[0];
+                const brugForslag = await visCustomDialog(
+                    `Du har skrevet "${seg}" i feltet "${felt.label}".\n\nMente du "${forslag}"?`,
+                    'confirm',
+                    'Ja, brug navnet',
+                    'Nej, ret selv'
+                );
+                if (brugForslag) {
+                    rensedeDele.push(forslag);
+                    continue;
+                } else {
+                    inputEl.focus();
+                    return false;
+                }
+            } else if (kandidater.length > 1) {
+                const forslagListe = kandidater.slice(0, 6).map(k => `• ${k}`).join('\n');
+                await visCustomDialog(
+                    `"${seg}" i feltet "${felt.label}" er ikke et fuldt navn.\n\nMulige personer på listen:\n${forslagListe}\n\nVælg venligst det fulde navn fra listen, eller skriv både fornavn og efternavn med stort begyndelsesbogstav.`,
+                    'alert'
+                );
+                inputEl.focus();
+                return false;
+            } else {
+                await visCustomDialog(
+                    `Tjek venligst "${seg}" i feltet "${felt.label}".\n\nDer skal stå mindst et fornavn og et efternavn, og begge skal starte med stort bogstav (f.eks. "Henrik Hvillum").`,
+                    'alert'
+                );
+                inputEl.focus();
+                return false;
+            }
+        }
+
+        let samletVardi = '';
+        for (let d = 0; d < rensedeDele.length; d++) {
+            samletVardi += rensedeDele[d];
+            if (d < rensedeDele.length - 1) {
+                samletVardi += (separatorer[d] || ', ');
+            }
+        }
+        inputEl.value = samletVardi;
+    }
+
+    return true;
+}
+
 async function gemProgram() {
     if (brugerRolle !== "Admin" && brugerRolle !== "Superadmin") {
         await visCustomDialog("Du har ikke tilladelse til at udføre denne handling.", "alert");
@@ -2734,6 +3022,10 @@ async function gemProgram() {
             }
         }
     }
+
+    // Tjek at udfyldte personfelter (Producer/Fotograf, Kommentator/vært, Ekspert/gæst, Reporter) indeholder gyldige fulde navne
+    const personaleOk = await validerOgRensPersonaleFelter(valgtUnit);
+    if (!personaleOk) return;
 
     // Tjek om indtastet TX afviger fra den aftalte optaktsvarighed (kun for SPORT LIVE og kun når TX er udfyldt)
     if (valgtTX && valgtTid) {
