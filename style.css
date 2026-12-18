@@ -467,11 +467,24 @@
     cursor: default;
 }
 
+/* Deaktiverede handlingsknapper på End-2-end test-rækker (med diskret farvetone) */
 .toggle-btn:disabled,
 .action-btn:disabled {
-    background-color: #e2e4e6 !important;
-    color: rgba(0, 0, 0, 0.35) !important;
+    background-color: #d3d6da !important; /* Grå tone (Fold ud) */
+    color: rgba(0, 0, 0, 0.38) !important;
     cursor: not-allowed !important;
+}
+
+.rediger-btn:disabled {
+    background-color: #cadbce !important; /* Grøn tone (Rediger) */
+}
+
+.kopier-btn:disabled {
+    background-color: #c9d5e3 !important; /* Blå tone (Kopier) */
+}
+
+.slet-btn:disabled {
+    background-color: #e3cdcf !important; /* Rød tone (Slet) */
 }
 .e2e-clear-btn {
     width: 28px;
