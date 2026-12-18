@@ -477,6 +477,10 @@ function aabenProfil(e) {
     document.getElementById('passwordSuccessView').style.display = 'none';
     
     document.getElementById('profileNameText').textContent = aktueltNavn;
+    const profileRoleEl = document.getElementById('profileRoleText');
+    if (profileRoleEl) {
+        profileRoleEl.textContent = brugerRolle || localStorage.getItem('sportlive_role') || '';
+    }
     document.getElementById('profileUsernameText').textContent = aktuelBruger;
     
     let pLen = localStorage.getItem('sportlive_passlen') || 8;

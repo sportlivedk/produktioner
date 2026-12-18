@@ -124,6 +124,8 @@
         .profil-link:hover { text-decoration: underline; }
         .logout-link { color: #dc3545; text-decoration: none; font-weight: bold; cursor: pointer; }
         .logout-link:hover { text-decoration: underline; }
+        .help-link { color: #28a745; text-decoration: none; font-weight: bold; cursor: pointer; }
+        .help-link:hover { text-decoration: underline; }
 
         .month-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; align-items: center; }
         .month-btn { background-color: white; border: 1px solid #ccc; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold; color: #000000; transition: background-color 0.2s; }

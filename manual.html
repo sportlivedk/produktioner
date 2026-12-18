@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SPORT LIVE | Brugerguide</title>
+    <title>SPORT LIVE | Brugerguide – Produktionsdatabase</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <style>
         :root {
@@ -26,10 +26,6 @@
             --border-light: #e1e4e8;
             --text-main: #111827;
             --text-muted: #525866;
-            --tech-bg: #18202c;
-            --tech-surface: #222d3d;
-            --tech-border: #33435a;
-            --tech-accent: #63b3ed;
         }
 
         * {
@@ -901,7 +897,7 @@
                 <span id="logoFallback" class="brand-logo-fallback">SPORT LIVE</span>
                 <div class="brand-title-wrap">
                     <h1 class="brand-title">Produktionsdatabase – Brugerguide</h1>
-                    <p class="brand-subtitle">Komplet manual over funktioner, regler og automatikker</p>
+                    <p class="brand-subtitle">Vejledning i funktioner, filtre, bemanding og automatikker</p>
                 </div>
             </div>
 
@@ -911,12 +907,6 @@
                     <input type="text" id="manualSearch" class="search-input" placeholder="Søg i manualen (tryk /)..." autocomplete="off">
                     <button id="btnClearManualSearch" class="search-clear" title="Ryd søgning">✕</button>
                 </div>
-
-                <label class="tech-toggle-label" title="Vis eller skjul tekniske filnavne, linjenumre og kodeparametre">
-                    <input type="checkbox" id="toggleTechNotes" class="tech-toggle-input">
-                    <span class="tech-switch-slider"></span>
-                    <span>Tekniske kodenoter</span>
-                </label>
 
                 <button type="button" class="btn-top secondary" onclick="window.print()" title="Udskriv eller gem den aktuelle visning som PDF">
                     <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"></path><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
@@ -940,7 +930,6 @@
                 <li><a href="#sek-6" class="nav-link"><span class="nav-num">6</span>Advarsler &amp; overlap</a></li>
                 <li><a href="#sek-7" class="nav-link"><span class="nav-num">7</span>E-mails &amp; påmindelser</a></li>
                 <li><a href="#sek-8" class="nav-link"><span class="nav-num">8</span>Sling, Basketliga &amp; PDF</a></li>
-                <li class="nav-item-tech-only"><a href="#sek-9" class="nav-link"><span class="nav-num">9</span>Kode- &amp; parameterkatalog</a></li>
             </ul>
 
             <div class="sidebar-role-box">
@@ -964,7 +953,7 @@
                     <span class="meta-chip">🌐 Webadresse: <strong>sportlivedk.github.io/produktioner</strong></span>
                     <span class="meta-chip">🔄 Auto-opdatering: <strong>Hvert 10. minut</strong></span>
                     <span class="meta-chip">📱 Platforme: <strong>Desktop, tablet &amp; mobil</strong></span>
-                    <span class="meta-chip">🖨️ Tip: Slå <strong>Tekniske kodenoter</strong> fra før PDF-print til almindelige brugere</span>
+                    <span class="meta-chip">💡 Tip: Vælg din <strong>Rolle</strong> i menuen til venstre for at fremhæve relevante afsnit</span>
                 </div>
             </div>
 
@@ -990,37 +979,28 @@
                 <div class="grid-2">
                     <div class="info-card top-blue">
                         <h5>Redaktionelt personale (100 % i databasen)</h5>
-                        <p><strong>Kommentator/vært</strong>, <strong>Ekspert/gæst</strong> og <strong>Reporter</strong> planlægges og vedligeholdes direkte i produktionsdatabasen. Det samme gælder udsendelse af månedlige vagtplaner, filteret <em>Mine vagter</em> og udtræk af vagtrapporter.</p>
+                        <p><strong>Kommentator/vært</strong>, <strong>Ekspert/gæst</strong> og <strong>Reporter</strong> planlægges og vedligeholdes direkte i produktionsdatabasen. Det samme gælder udsendelse af månedlige vagtplaner, filteret <em>Mine vagter</em>, personlige vagt-notifikationer og udtræk af vagtrapporter.</p>
                     </div>
                     <div class="info-card top-orange">
                         <h5>Teknisk personale &amp; OB-vogne (synkroniseres fra Sling)</h5>
-                        <p><strong>MCR/Continuity</strong>, <strong>Producer</strong> på OB-produktioner og tildeling af <strong>OB-enhed</strong> (<code>OB 7</code>, <code>OB 9</code>, <code>OB 7+9</code>, <code>Nowtek OB1</code>) bookes i vagtplansystemet <strong>Sling</strong> og hentes automatisk ind i produktionsdatabasen.</p>
+                        <p><strong>MCR/Continuity</strong>, <strong>Producer</strong> på OB-produktioner og tildeling af <strong>OB-enhed</strong> (<code>OB 7</code>, <code>OB 9</code>, <code>OB 7+9</code>, <code>Nowtek OB1</code> m.fl.) bookes i vagtplansystemet <strong>Sling</strong> og hentes automatisk ind i produktionsdatabasen.</p>
                     </div>
                 </div>
 
                 <h4>Sådan hænger systemets dele sammen</h4>
                 <div class="arch-flow">
                     <div class="arch-box">
-                        <h5>1. Webside (GitHub Pages)</h5>
-                        <p>Brugerfladen består af tre hurtige filer: <code>index.html</code> (opbygning og dialogvinduer), <code>style.css</code> (design, farver og mobilvisning) samt <code>app.js</code> (filtre, formularlogik, overlap-beregning og PDF-generering).</p>
+                        <h5>1. Webflade &amp; Hjælp</h5>
+                        <p>Tilgås direkte i browseren på computer, tablet og mobil. Øverst til højre finder du genvejene <strong>Profil</strong>, <strong>Log ud</strong> og <strong>Hjælp</strong> (som altid åbner denne brugerguide i en ny fane).</p>
                     </div>
                     <div class="arch-box">
-                        <h5>2. Database (Google Sheets)</h5>
-                        <p>Alle data bor i regnearket på Google Drev fordelt på fire faner: <strong>Ark1</strong> (alle produktioner), <strong>Brugere</strong> (login, roller, mail-tilvalg og aftalte vagter), <strong>Dropdowns</strong> (faste valglister) og <strong>MCR</strong> (importerede MCR-vagter).</p>
+                        <h5>2. Central produktionsdatabase</h5>
+                        <p>Samler alle produktioner, tidspunkter, redaktionel bemanding, tekniske signalspecifikationer, faste valglister og importerede MCR-vagter ét sted, så alle arbejder ud fra samme opdaterede plan.</p>
                     </div>
                     <div class="arch-box">
-                        <h5>3. Motor (Google Apps Script)</h5>
-                        <p>Bindeleddet mellem websiden og regnearket. Håndterer login, gem/slet, automatiske e-mailnotifikationer, påmindelser før TX og End-2-End tests, Sling-synkronisering samt ugentligt Basketliga-tjek.</p>
+                        <h5>3. Automatik i baggrunden</h5>
+                        <p>Sørger løbende for vagtsynkronisering fra Sling, automatiske e-mailnotifikationer ved ændringer på produktioner og egne vagter, driftspåmindelser før udsendelser og End-2-End tests samt ugentligt kampprogram-tjek.</p>
                     </div>
-                </div>
-
-                <div class="tech-note">
-                    <div class="tech-note-header">⚙️ Maskinrum &amp; Kodeparametre – Arkitektur</div>
-                    <ul>
-                        <li><strong>Forbindelse til backend:</strong> Øverst i <code>app.js</code> (linje 1) ligger <code>const scriptURL = 'https://script.google.com/macros/s/.../exec';</code>. Skifter du til en helt ny Web App-URL i Google Apps Script, opdateres adressen her.</li>
-                        <li><strong>Fanenavne i Google Sheets:</strong> Styres øverst i <code>Apps Script</code> (linje 2–3) via <code>var DATA_SHEET_NAME = "Ark1";</code> og <code>var USER_SHEET_NAME = "Brugere";</code>. Dropdown-lister læses både dynamisk fra eksisterende værdier i <code>Ark1</code> og (med forrang) fra fanen <code>Dropdowns</code> (linje 49–61).</li>
-                        <li><strong>Vigtigt om gemning vs. ny implementering i Apps Script:</strong> Ændrer du i <code>doGet()</code> eller <code>doPost()</code> (som websiden kalder), skal du vælge <em>Implementer → Administrer implementeringer → Rediger → Ny version</em>. Ændrer du kun i tidsstyrede baggrundsfunktioner (<code>opdaterMCRVagterFraSling</code>, <code>sendTxReminders</code>, <code>tjekBasketligaKampprogram</code>), er det nok at trykke <strong>Gem (Ctrl+S)</strong>, da triggere altid kører på den senest gemte <em>Head</em>-kode.</li>
-                    </ul>
                 </div>
             </section>
 
@@ -1038,7 +1018,7 @@
                     </div>
                 </div>
 
-                <p>Når du åbner produktionsdatabasen første gang, mødes du direkte af login-skærmen. Dit login gemmes lokalt i browseren på den pågældende enhed, så du forbliver logget ind, indtil du selv klikker på <strong>Log ud</strong> eller skifter adgangskode.</p>
+                <p>Når du åbner produktionsdatabasen første gang, mødes du direkte af login-skærmen. Dit login gemmes lokalt i browseren på den pågældende enhed, så du forbliver logget ind, indtil du selv klikker på <strong>Log ud</strong> eller skifter adgangskode. Øverst til højre finder du genvejene <strong style="color:#0056b3;">Profil</strong>, <strong style="color:#dc3545;">Log ud</strong> og <strong style="color:#28a745;">Hjælp</strong> (som åbner denne brugerguide i en ny fane).</p>
 
                 <h4>Rettigheder fordelt på de tre brugerroller</h4>
                 <div class="table-wrap">
@@ -1053,19 +1033,19 @@
                         </thead>
                         <tbody>
                             <tr>
-                                <td>Se programoversigt, åbne detaljekort, søge og bruge års-/måneds-/typefiltre</td>
+                                <td>Se produktionsoversigt, åbne detaljekort, søge og bruge års-/måneds-/typefiltre</td>
                                 <td>✔ Ja</td>
                                 <td>✔ Ja</td>
                                 <td>✔ Ja</td>
                             </tr>
                             <tr>
-                                <td>Se <strong>MCR</strong>-vagtplan og eksportere programoversigt som <strong>PDF</strong></td>
+                                <td>Se <strong>MCR</strong>-vagtplan og eksportere produktionsoversigt som <strong>PDF</strong></td>
                                 <td>✔ Ja</td>
                                 <td>✔ Ja</td>
                                 <td>✔ Ja</td>
                             </tr>
                             <tr>
-                                <td>Administrere egen <strong>Profil</strong> (skifte adgangskode og til-/fravælge opdateringsmails)</td>
+                                <td>Se egen brugerrolle og administrere <strong>Profil</strong> (adgangskode og e-mailnotifikationer)</td>
                                 <td>✔ Ja</td>
                                 <td>✔ Ja</td>
                                 <td>✔ Ja</td>
@@ -1094,26 +1074,16 @@
 
                 <h4>Profilvinduet (øverst til højre på computer)</h4>
                 <ul>
-                    <li><strong>E-mailnotifikationer:</strong> Sæt eller fjern fluebenet <em>"Send mig e-mails om vigtige opdateringer"</em> og klik på <strong>Gem</strong>. Når fluebenet er aktivt, modtager du automatisk en e-mail, når bekræftede fremtidige programmer oprettes, flyttes i dato/tid/lokation, bekræftes (TBC fjernes) eller slettes.</li>
+                    <li><strong>Overblik over Navn, Rolle og Brugernavn:</strong> Øverst i profilvinduet kan du altid se dit registrerede navn, din tildelte <strong>Rolle</strong> i systemet (<em>Læser</em>, <em>Admin</em> eller <em>Superadmin</em>) samt dit brugernavn. Er du i tvivl om dine rettigheder, kan du slå din rolle op her og derefter klikke på rollen under <em>"Fremhæv efter rolle"</em> i brugerguidens venstre menu.</li>
+                    <li><strong>E-mailnotifikationer (3 valgmuligheder):</strong> Vælg mellem de tre radioknapper og klik på <strong>Gem</strong>:
+                        <ul>
+                            <li><em>Jeg ønsker ikke at modtage e-mails:</em> Du modtager ingen automatiske ændringsmails ved oprettelse, flytning eller sletning af programmer.</li>
+                            <li><em>Send mig kun e-mails om mine egne vagter:</em> Du modtager udelukkende en personlig e-mail, når en fremtidig, bekræftet produktion, hvor dit eget navn står i <strong>Producer/Fotograf</strong>, <strong>Kommentator/vært</strong>, <strong>Ekspert/gæst</strong> eller <strong>Reporter</strong>, tilføjes, bekræftes, ændrer dato/tid/lokation eller slettes.</li>
+                            <li><em>Send mig e-mails om alle vigtige opdateringer:</em> Du modtager notifikationer om samtlige nye, bekræftede, flyttede og slettede fremtidige programmer i databasen.</li>
+                        </ul>
+                    </li>
                     <li><strong>Skift adgangskode:</strong> Klik på <em>"Klik her for at ændre din adgangskode"</em>, indtast din nuværende samt nye adgangskode to gange og tryk <strong>Bekræft</strong>. Efter 7 sekunder logger systemet dig automatisk ud, så du logger ind på en frisk session.</li>
                 </ul>
-
-                <div class="tech-note">
-                    <div class="tech-note-header">⚙️ Maskinrum &amp; Kodeparametre – Brugere-fanen &amp; Login</div>
-                    <ul>
-                        <li><strong>Flimmerfri login-skærm:</strong> I <code>index.html</code> (linje 38–46) ligger et synkront <code>&lt;script&gt;</code> lige før <code>.top-section</code>, som straks sætter <code>loginOverlay</code> til <code>display: flex</code>, hvis <code>localStorage</code> ikke indeholder <code>sportlive_user</code> og <code>sportlive_role</code>.</li>
-                        <li><strong> Struktur i fanen <code>Brugere</code> i Google Sheets:</strong>
-                            <ul>
-                                <li>Kolonne A (indeks 0): <strong>E-mailadresse / Brugernavn</strong></li>
-                                <li>Kolonne B (indeks 1): <strong>Adgangskode</strong></li>
-                                <li>Kolonne C (indeks 2): <strong>Rolle</strong> (<code>Læser</code>, <code>Admin</code> eller <code>Superadmin</code>)</li>
-                                <li>Kolonne D (indeks 3): <strong>Fuldt navn</strong> (skal matche stavemåden i <code>Kommentator</code>/<code>Reporter</code>/<code>Producer</code> for at <em>Mine vagter</em> og <em>Send vagtplan</em> rammer rigtigt)</li>
-                                <li>Kolonne E (indeks 4): <strong>Notifikationer</strong> (<code>X</code> = modtager ændringsmails)</li>
-                                <li>Øvrige navngivne kolonner (læses via kolonneoverskrift, så rækkefølgen er valgfri): <code>Reminders</code> (2-timers TX-mail), <code>Reminders2</code> (2-dages redaktionel bemanding), <code>Reminders3</code> (7-dages producer/fotograf), <code>RemindersE2E</code> (30-min. E2E-test) samt <code>Aftalte Vagter 2026</code>, <code>Aftalte Vagter 2027</code> osv.</li>
-                            </ul>
-                        </li>
-                    </ul>
-                </div>
             </section>
 
             <!-- ================================================================ -->
@@ -1132,7 +1102,7 @@
 
                 <h4>År, måneder, visningsfiltre og søgning</h4>
                 <ul>
-                    <li><strong>Årsvalg &amp; Hjem-knap:</strong> Øverst ved siden af overskriften <em>Produktioner</em> skifter du mellem årstal (fra 2026 og to år frem). Klikker du på indeværende år (eller på SPORT LIVE-logoet), hopper oversigten direkte til den aktuelle måned. Klikker du på et andet år, åbner den på januar.</li>
+                    <li><strong>Årsvalg &amp; Hjem-knap:</strong> Øverst ved siden af overskriften <em>Produktioner</em> skifter du mellem årstal (fra 2026 og to år frem). Klikker du på indeværende år (eller på SPORT LIVE-logoet), hopper produktionsoversigten direkte til den aktuelle måned. Klikker du på et andet år, åbner den på januar.</li>
                     <li><strong>Månedsbjælke &amp; I DAG:</strong> Vælg en specifik måned, klik på <strong>ALLE</strong> for hele året, eller klik på den grønne knap <strong>I DAG</strong> for kun at se dagens produktioner (og eventuelle End-2-End tests i dag).</li>
                     <li><strong>De 7 visningsfiltre i rullemenuen:</strong>
                         <ul>
@@ -1146,10 +1116,10 @@
                         </ul>
                     </li>
                     <li><strong>Fritekstsøgning:</strong> Søgefeltet filtrerer øjeblikkeligt på tværs af <em>alle</em> felter på programmet – også felter, der først ses inde i detaljekortet eller under <em>Teknisk info</em> (f.eks. lokation, producer, ekspert, noter eller IP-adresse).</li>
-                    <li><strong>Mine vagter (Læser og Admin):</strong> Filtrerer oversigten til programmer, hvor dit navn står i <em>Producer</em>, <em>Kommentator/vært</em> eller <em>Reporter</em>.</li>
+                    <li><strong>Mine vagter (Læser og Admin):</strong> Filtrerer oversigten over programmer til produktioner, hvor dit navn står i <em>Producer</em>, <em>Kommentator/vært</em> eller <em>Reporter</em>.</li>
                 </ul>
 
-                <h4>Farvekoder i programtabellen</h4>
+                <h4>Farvekoder i produktionsoversigten</h4>
                 <p>Hver dato adskilles med en vandret linje og skiftende hvid/lysegrå baggrund, så øjet let kan skelne kampdagene fra hinanden. Derudover fremhæves dags dato og morgendagen automatisk:</p>
                 <p>
                     <span style="display:inline-block; background:#a3d9b1; color:#000; font-weight:bold; padding:4px 12px; border-radius:4px; margin-right:8px;">Grøn dato = I dag</span>
@@ -1177,15 +1147,6 @@
                     <li><strong>Kompakt Unit-visning:</strong> I selve tabelrækken forkortes <code>Nowtek OB1</code> og <code>Nowtek OB2</code> til <code>NOWTEK</code> af hensyn til pladsen, mens det fulde enhedsnavn vises inde i detaljekortet under <em>Tekniske specifikationer</em>.</li>
                     <li><strong>Mobilvisning (skærme op til 900 px):</strong> På mobil tilpasses tabellen automatisk til fire hurtige kolonner (<em>Dato</em>, <em>Tid</em>, <em>Kanal</em> og <em>Sportsgren</em>), og et tryk på rækken viser programtitel og alle detaljer. <strong>Swipe til højre</strong> på tabellen for at vise kolonnen <em>Ugedag</em>, og <strong>swipe til venstre</strong> for at skjule den igen.</li>
                 </ul>
-
-                <div class="tech-note">
-                    <div class="tech-note-header">⚙️ Maskinrum &amp; Kodeparametre – Filtre, Farver &amp; URL-parametre</div>
-                    <ul>
-                        <li><strong>Direkte link-parametre i URL'en:</strong> I <code>app.js</code> (linje 3798–3812) aflæses URL-parametrene <code>?periode=YYYY-MM</code> (vælger år og måned) og <code>&amp;sog=Tekst</code> (udfylder søgefeltet). Eksempel: <code>?periode=2027-01&amp;sog=Bakken%20Bears</code>.</li>
-                        <li><strong>Farver på kanal-badges og datoer:</strong> Kanal-farverne (<code>badgeBg</code>, <code>badgeFg</code>, <code>mobileColor</code>) defineres i <code>app.js</code> i funktionen <code>tegnTabel()</code> (linje 2353–2363). Farverne for <em>I dag</em> (<code>#a3d9b1</code>) og <em>I morgen</em> (<code>#ffe58f</code>) sættes i <code>app.js</code> linje 2416–2422.</li>
-                        <li><strong>Knapfarver &amp; mobilgrænse i CSS:</strong> I <code>style.css</code> styrer linje 104–118 farverne på <code>#btnExportPDF</code> og <code>#btnMcrVagtplan</code>, linje 136–179 styrer <code>.btn-rapport</code> og <code>.btn-vagtplan</code>, og mobilvisningen aktiveres ved <code>@media (max-width: 900px)</code> på linje 297 (swipe-følsomheden på <code>60</code> px ligger i <code>app.js</code> linje 4044–4049).</li>
-                    </ul>
-                </div>
             </section>
 
             <!-- ================================================================ -->
@@ -1210,6 +1171,13 @@
                     <li><strong>5 påkrævede minimumsfelter:</strong> Du skal altid udfylde <strong>Dato</strong>, <strong>Kanal</strong>, <strong>Unit</strong>, <strong>Sportsgren</strong> og <strong>Programtitel</strong>. Kender du endnu ikke den konkrete OB-vogn eller afviklingsboks, vælger du blot <code>OB</code> eller <code>BOKS</code> fra listen.</li>
                     <li><strong>Låste valglister:</strong> Felterne <em>Kanal</em>, <em>Sportsgren</em>, <em>Unit</em>, <em>Format</em> og <em>RX</em> tillader kun værdier, der findes i systemets dropdown-liste, så slåfejl ikke kan ødelægge filtre og statistik.</li>
                     <li><strong>Tid vs. TX:</strong> <strong>Tid</strong> er selve kampens/begivenhedens officielle starttidspunkt. <strong>TX</strong> er tidspunktet, hvor udsendelsen eller optakten går i luften. Systemet forhindrer, at <code>TX</code> sættes senere end <code>Tid</code> (med automatisk undtagelse, hvis optakten starter kort før midnat til en kamp lige efter kl. 00.00), og advarer hvis varigheden overstiger 16 timer, eller hvis to programmer kolliderer på præcis samme dato og <code>Tid</code> på <code>SPORT LIVE</code>.</li>
+                </ul>
+
+                <h4>Sikkerhedsnet på personfelter &amp; EFP-reportager</h4>
+                <ul>
+                    <li><strong>Frit valg til nye navne – men krav om fuldt navn med stort:</strong> I <em>Producer/Fotograf</em>, <em>Kommentator/vært</em>, <em>Ekspert/gæst</em> og <em>Reporter</em> kan du både vælge fra forslagslisten og skrive nye navne frit. Et personnavn skal dog altid bestå af mindst et <strong>fornavn og et efternavn med stort begyndelsesbogstav</strong> (initialer som <code>Bjørn C. Lind</code>, bindestreger og mellemord som <code>van</code>, <code>von</code>, <code>de</code>, <code>af</code> og <code>el</code> understøttes). Skal der stå flere personer i samme felt, adskilles de med komma.</li>
+                    <li><strong>Ét-kliks navnehjælp ved halve navne:</strong> Skriver man kun et efternavn eller glemmer store forbogstaver på en kendt person fra listen (f.eks. <code>"hvillum"</code>), spørger systemet automatisk <em>"Mente du Henrik Hvillum?"</em> og retter feltet med ét klik. Tekniske lydspor med <code>"fra feed"</code> (f.eks. <code>Engelsk fra feed</code> og <code>Full mix fra feed</code>) samt pladsholdere (<code>N/A</code>, <code>TBA</code>, <code>TBC</code>, <code>Ingen</code> og <code>-</code>) går igennem uden advarsel.</li>
+                    <li><strong>Automatisk rolletjek på EFP-reportager:</strong> Hvis et program har <code>Unit = EFP</code> og ordet <code>"reportage"</code> i <em>Programtitel</em>, og du tilføjer en person i feltet <em>Kommentator/vært</em>, gør systemet opmærksom på, at programmet er en reportage, og tilbyder automatisk at flytte navnet over i feltet <strong>Reporter</strong> før gemning.</li>
                 </ul>
 
                 <h4>Automatisk beregning af Estimeret sluttid</h4>
@@ -1268,25 +1236,16 @@
                 <div class="grid-3">
                     <div class="info-card top-orange">
                         <h5>Kanal = Optagelse</h5>
-                        <p>Skjuler <code>TX</code>-feltet og viser i stedet <strong>Premieredato</strong> (må ikke ligge før optagedatoen). I detaljekortet vises <em>"Programsat første gang..."</em>, og i PDF-oversigten for <em>SPORT LIVE</em> placeres programmet på sin premieredato.</p>
+                        <p>Skjuler <code>TX</code>-feltet og viser i stedet <strong>Premieredato</strong> (må ikke ligge før optagedatoen). I detaljekortet vises <em>"Programsat første gang..."</em>, og i PDF-produktionsoversigten for <em>SPORT LIVE</em> placeres programmet på sin premieredato.</p>
                     </div>
                     <div class="info-card top-blue">
                         <h5>Unit = EFP</h5>
-                        <p>Skifter automatisk feltetiketten <em>Producer</em> til <strong>Fotograf</strong> både i formularen og i detaljekortet. På en <code>Optagelse</code> med <code>EFP</code> vises <em>Reporter</em> i kommentatorkolonnen, hvis kommentatorfeltet er tomt.</p>
+                        <p>Skifter automatisk feltetiketten <em>Producer</em> til <strong>Fotograf</strong> både i formularen og i detaljekortet. På en <code>Optagelse</code> med <code>EFP</code> vises <em>Reporter</em> i kolonnen <em>Kommentator/vært</em> i oversigten, når kommentatorfeltet er tomt.</p>
                     </div>
                     <div class="info-card top-green">
                         <h5>Kopier program</h5>
-                        <p>Kopierer både programmets stamdata <strong>og</strong> hele den bagvedliggende <em>Teknisk info</em> (SRT, porte, audio-layout og kontakter) med over på det nye program – men nulstiller eventuelle End-2-End tests.</p>
+                        <p>Kopierer programmets stamdata <strong>og</strong> hele den bagvedliggende <em>Teknisk info</em> (SRT, porte, audio-layout og kontakter) med over på det nye program – men tømmer automatisk personfelterne og eventuelle End-2-End tests.</p>
                     </div>
-                </div>
-
-                <div class="tech-note">
-                    <div class="tech-note-header">⚙️ Maskinrum &amp; Kodeparametre – Formularlogik</div>
-                    <ul>
-                        <li><strong>Standardvarigheder pr. sportsgren:</strong> Rettes eller udvides med nye sportsgrene i <code>app.js</code> → <code>autoUdfyldSluttid()</code> → <code>hentVarighed(sport, titel)</code> (linje 3652–3662).</li>
-                        <li><strong>Optaktsregler (TX):</strong> Ligger som et letlæseligt regel-array <code>optaktRegler</code> i <code>app.js</code> → <code>hentAftaltOptaktMinutter()</code> (linje 3711–3739). Her kan du på et øjeblik tilføje nye sportsgrene/turneringer eller ændre minuttallet.</li>
-                        <li><strong>Maksimal programvarighed ved midnats-tjek:</strong> Sat til 16 timer (<code>(endMins - startMins) &gt; 16 * 60</code>) i <code>app.js</code> linje 2661 (og tilsvarende i vagtrapportens timeberegning på linje 3001).</li>
-                    </ul>
                 </div>
             </section>
 
@@ -1318,19 +1277,11 @@
                 <ul>
                     <li>Når du sætter flueben i <strong>END-2-END TEST</strong>, kan du registrere op til to signaltests med hver sin dato samt <strong>UTC/GMT start og slut</strong> (både dato og starttid skal udfyldes på en aktiv test; brug det røde <code>✕</code> til højre for at rydde en enkelt testlinje).</li>
                     <li><strong>Automatisk omregning til dansk tid:</strong> Så snart du taster et UTC-klokkeslæt, viser vinduet straks det tilsvarende danske klokkeslæt ud for feltet – inklusive automatisk skift mellem vintertid (<strong>CET = UTC+1</strong>) og sommertid (<strong>CEST = UTC+2</strong>) på den valgte testdato.</li>
-                    <li><strong>Virtuelle rækker i hovedoversigten:</strong> Hver registreret End-2-End test vises automatisk på sin egen dato og sit danske starttidspunkt i programoversigten med badget <span class="ui-badge-kanal" style="background:#17a2b8; color:#fff; min-width:auto;">End-2-end test</span> og <code>MCR</code> i Unit-kolonnen. Hold musen over tidspunktet eller badget for at se hele testtidsrummet i både dansk tid og UTC, eller klik på signal-ikonet på testrækken for at hoppe direkte til moderprogrammets teknikvindue.</li>
+                    <li><strong>Virtuelle rækker i hovedoversigten:</strong> Hver registreret End-2-End test vises automatisk på sin egen dato og sit danske starttidspunkt i produktionsoversigten med badget <span class="ui-badge-kanal" style="background:#17a2b8; color:#fff; min-width:auto;">End-2-end test</span> og <code>MCR</code> i Unit-kolonnen. Hold musen over tidspunktet eller badget for at se hele testtidsrummet i både dansk tid og UTC, eller klik på det aktive signal-ikon på testrækken for at hoppe direkte til moderprogrammets teknikvindue (de øvrige fire rækkeknapper er deaktiverede med nedtonede farver).</li>
                 </ul>
 
                 <div class="callout tip">
-                    <strong>Påvirker ikke statistik og PDF:</strong> De virtuelle End-2-End test-rækker tæller ikke med i <em>"Viser X programmer"</em>, udløser ikke overlap-firkanter og kommer aldrig med i den eksporterede PDF-programoversigt.
-                </div>
-
-                <div class="tech-note">
-                    <div class="tech-note-header">⚙️ Maskinrum &amp; Kodeparametre – Teknisk Info &amp; E2E</div>
-                    <ul>
-                        <li><strong>Audio Layout-valgmuligheder:</strong> Hentes fra kolonnen <code>Audio layout</code> i fanen <code>Dropdowns</code> i Google Sheets (koblet på <code>#liste-Audio layout</code> i <code>index.html</code> linje 547).</li>
-                        <li><strong>UTC-til-dansk-tid konvertering:</strong> Håndteres med <code>Europe/Copenhagen</code> tidszone i <code>calcE2ETime()</code> (<code>app.js</code> linje 1493–1535) og <code>konverterUtcTilDanskDatoTid()</code> (linje 839–873), mens de virtuelle tabelrækker opbygges i <code>opdaterVisning()</code> (linje 1269–1354).</li>
-                    </ul>
+                    <strong>Påvirker ikke statistik og PDF:</strong> De virtuelle End-2-End test-rækker tæller ikke med i <em>"Viser X programmer"</em>, udløser ikke overlap-firkanter og kommer aldrig med i den eksporterede PDF-produktionsoversigt.
                 </div>
             </section>
 
@@ -1348,7 +1299,7 @@
                     </div>
                 </div>
 
-                <p>Systemet overvåger løbende programlisten og viser fire visuelle indikatorer direkte på rækkerne, så mangler og planlægningskonflikter opdages i god tid.</p>
+                <p>Systemet overvåger løbende oversigten over programmer og viser fire visuelle indikatorer direkte på rækkerne, så mangler og planlægningskonflikter opdages i god tid.</p>
 
                 <h4>1. Ikonerne i Unit-kolonnen: <span class="ui-circle-info">i</span> og <span class="ui-circle-bang">!</span></h4>
                 <div class="grid-2">
@@ -1428,15 +1379,6 @@
                     <li><span class="ui-overlap-red"></span> <strong>Rød blinkende firkant (Kritisk overlap):</strong> Begge programmer er bekræftede (ikke <code>TBC</code>) – og ved OB-overlap har begge programmer en kendt, forskellig lokation.</li>
                     <li><span class="ui-overlap-yellow"></span> <strong>Gul blinkende firkant (Potentielt overlap):</strong> Mindst ét af programmerne står stadig som <code>TBC</code>, <strong>eller</strong> der er tale om et OB-overlap, hvor lokationen på det ene eller begge programmer endnu er tom / <code>TBA</code>. <em>(Har et program både et gult og et rødt overlap på dagen, vises firkanten altid som rød).</em></li>
                 </ul>
-
-                <div class="tech-note">
-                    <div class="tech-note-header">⚙️ Maskinrum &amp; Kodeparametre – Advarsler &amp; Overlap</div>
-                    <ul>
-                        <li><strong>14-dages grænsen for bemandingsikonet:</strong> Styres i <code>app.js</code> → <code>skalViseAdvarsel()</code> på linje 1826: <code>if (dageTilNaesteMaaned &gt; 14) return false;</code>.</li>
-                        <li><strong>60-minutters transportmargin på OB 7 / OB 9:</strong> Styres af konstanten <code>const OB_TRANSPORT_MARGIN_MIN = 60;</code> øverst i overlap-blokken i <code>app.js</code> → <code>tegnTabel()</code> på linje 2143 (selve de 4 regler ligger på linje 2221–2244).</li>
-                        <li><strong>Størrelse, farve og blink-hastighed på firkanterne:</strong> Ligger i <code>style.css</code> under <code>.overlap-indicator</code> og <code>.overlap-indicator-yellow</code> (linje 383–413, aktuelt <code>8px × 8px</code> og <code>2s</code> blink-cyklus).</li>
-                    </ul>
-                </div>
             </section>
 
             <!-- ================================================================ -->
@@ -1454,7 +1396,7 @@
                     </div>
                 </div>
 
-                <p>Google Apps Script udsender automatisk målrettede e-mails ved vigtige programændringer, op til kritiske afviklinger og ved manglende bemanding. Systemet sender <strong>aldrig</strong> ændrings- eller slette-mails for programmer, hvis dato ligger i fortiden.</p>
+                <p>Systemet udsender automatisk målrettede e-mails ved vigtige programændringer, ændringer på egne vagter, op til kritiske afviklinger og ved manglende bemanding. Der sendes <strong>aldrig</strong> ændrings- eller slette-mails for programmer, hvis dato ligger i fortiden.</p>
 
                 <div class="table-wrap">
                     <table class="doc-table">
@@ -1469,58 +1411,54 @@
                             <tr>
                                 <td><strong>Nyt program er tilføjet</strong></td>
                                 <td>Straks ved oprettelse af et fremtidigt program, når fluebenet <em>"Send notifikation til brugere"</em> er markeret. <em>(Angiver tydeligt hvis programmet er TBC).</em></td>
-                                <td>Brugere med tilvalgt notifikation under <em>Profil</em> (<code>X</code> i kolonne E i <code>Brugere</code>).</td>
+                                <td>Brugere, der under <em>Profil</em> har valgt <em>"Send mig e-mails om alle vigtige opdateringer"</em>.</td>
                             </tr>
                             <tr>
                                 <td><strong>Program er bekræftet</strong> /<br><strong>Ændring af dato / tid / lokation</strong></td>
                                 <td>Straks når <code>TBC</code> fjernes på et fremtidigt program, eller når <em>Dato</em>, <em>Tid</em> eller <em>Lokation</em> ændres på et bekræftet program. <em>(Ændringer på et fortsat TBC-program sender ikke mail).</em></td>
-                                <td>Brugere med tilvalgt notifikation under <em>Profil</em>.</td>
+                                <td>Brugere, der under <em>Profil</em> har valgt <em>"Send mig e-mails om alle vigtige opdateringer"</em>.</td>
                             </tr>
                             <tr>
                                 <td><strong>Program er slettet</strong></td>
-                                <td>Straks når et <strong>bekræftet</strong> fremtidigt program slettes. <em>(Sletning af et TBC-program sender ingen mail).</em></td>
-                                <td>Brugere med tilvalgt notifikation under <em>Profil</em>.</td>
+                                <td>Straks når et <strong>bekræftet</strong> fremtidigt program slettes – inkl. oplysning om programmets tid, lokation og kanal. <em>(Sletning af et TBC-program sender ingen mail).</em></td>
+                                <td>Brugere, der under <em>Profil</em> har valgt <em>"Send mig e-mails om alle vigtige opdateringer"</em>.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Du har fået en ny vagt</strong> /<br><strong>Din vagt er bekræftet</strong> /<br><strong>Ændring af din vagt</strong> /<br><strong>Din vagt er bortfaldet</strong></td>
+                                <td>Straks når et <strong>bekræftet</strong> fremtidigt program oprettes (med flueben i <em>Send notifikation</em>), får fjernet <code>TBC</code>, ændrer dato/tid/lokation eller slettes. Angiver modtagerens konkrete rolle og indeholder direkte link til månedens vagter.</td>
+                                <td>Kun de personer, der står på selve produktionen (som <em>Producer/Fotograf</em>, <em>Kommentator/vært</em>, <em>Ekspert/gæst</em> eller <em>Reporter</em>) og under <em>Profil</em> har valgt <em>"Send mig kun e-mails om mine egne vagter"</em>.</td>
                             </tr>
                             <tr>
                                 <td><strong>Transmission starter snart</strong><br><em>(2-timers TX-påmindelse)</em></td>
                                 <td>Automatisk ca. <strong>2 timer før TX</strong> (110–125 min. før <code>TX</code>, med fallback til <code>Tid</code>) for bekræftede programmer på <strong>Ekstra Bladet+</strong> og <strong>Bold+</strong>.</td>
-                                <td>Brugere markeret med <code>X</code> i kolonnen <code>Reminders</code> i <code>Brugere</code> (MCR/Continuity).</td>
+                                <td>Tilmeldte nøglepersoner i MCR / Continuity.</td>
                             </tr>
                             <tr>
                                 <td><strong>End-2-end test starter snart</strong><br><em>(30-minutters E2E-påmindelse)</em></td>
                                 <td>Automatisk ca. <strong>30 minutter før teststart</strong> (18–33 min. før, uanset kanal og TBC-status). Viser start- og sluttid omregnet til dansk tid.</td>
-                                <td>Brugere markeret med <code>X</code> i kolonnen <code>RemindersE2E</code> i <code>Brugere</code>.</td>
+                                <td>Tilmeldte nøglepersoner i MCR / teknik.</td>
                             </tr>
                             <tr>
                                 <td><strong>Manglende bemanding</strong><br><em>(2 dage før kl. 09.00)</em></td>
                                 <td>Dagligt tjek kl. <strong>09.00</strong> af bekræftede programmer præcis <strong>2 kalenderdage frem</strong>, der mangler <em>kommentator/vært</em>, <em>ekspert/gæst</em> eller <em>reporter</em>.</td>
-                                <td>Brugere markeret med <code>X</code> i kolonnen <code>Reminders2</code> i <code>Brugere</code>.</td>
+                                <td>Redaktionelt planlægningsansvarlige.</td>
                             </tr>
                             <tr>
                                 <td><strong>Manglende producer / fotograf</strong><br><em>(7 dage før kl. 09.00)</em></td>
                                 <td>Dagligt tjek kl. <strong>09.00</strong> af bekræftede programmer præcis <strong>7 kalenderdage frem</strong>, der mangler <em>Producer</em> (eller <em>Fotograf</em> ved <code>EFP</code>).</td>
-                                <td>Brugere markeret med <code>X</code> i kolonnen <code>Reminders3</code> i <code>Brugere</code>.</td>
+                                <td>Teknisk / produktionsansvarlige.</td>
                             </tr>
                             <tr>
                                 <td><strong>Vagtplan for [måned]</strong></td>
                                 <td>Når en <code>Superadmin</code> klikker på <span class="ui-btn-demo" style="background:#b38600;">Send vagtplan →</span> på en specifik måned og godkender modtagerlisten.</td>
-                                <td>Hver tilknyttet kommentator/vært og reporter, der findes i <code>Brugere</code>, får et personligt direkte link til sine vagter.</td>
+                                <td>Hver tilknyttet kommentator/vært og reporter, der er oprettet som bruger i systemet, får et personligt direkte link til sine vagter.</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
 
                 <div class="callout tip">
-                    <strong>Automatisk BOKS-advarsel på dansk lokation:</strong> Når et program på <code>SPORT LIVE</code> oprettes eller bekræftes med en <code>BOKS</code>-unit (f.eks. <code>BOKS 1</code>) på en dansk lokation, tilføjer systemet automatisk linjen: <em>"Vigtigt! Dette er <u>ikke</u> en SPORT LIVE OB-produktion, da signalet kommer udefra."</em> i notifikationsmailen.
-                </div>
-
-                <div class="tech-note">
-                    <div class="tech-note-header">⚙️ Maskinrum &amp; Kodeparametre – E-mails, Triggere &amp; Låse</div>
-                    <ul>
-                        <li><strong>Trigger-krav til påmindelser:</strong> Funktionen <code>sendTxReminders</code> i <code>Apps Script</code> (linje 1414) bør køre på en tidsstyret trigger hvert <strong>5. eller 10. minut</strong>, så både 15-minutters vinduet for TX (<code>110–125</code> min., linje 1501) og 15-minutters vinduet for E2E (<code>18–33</code> min., linje 1569) altid rammes. Kl. 09-tjekket til bemandingsmails kaldes automatisk indefra <code>sendTxReminders()</code> på linje 1430 (<code>if (nuTime === 9)</code>).</li>
-                        <li><strong>Varselsdage på bemandingsmails:</strong> De 2 og 7 kalenderdage ligger i <code>sendBemandingReminders()</code> på linje 1667 (<code>nuDag + 2</code>) og linje 1672 (<code>nuDag + 7</code>).</li>
-                        <li><strong>Oplåsning af allerede udsendt månedsvagtplan:</strong> Når en månedsvagtplan er sendt, gemmes nøglen <code>VAGTPLAN_SENT_YYYY-MM</code> i <code>ScriptProperties</code>, og knappen skifter til flueben og deaktiveres. Vil du låse en måned op igen efter en test, retter du <code>var maanedKey = "YYYY-MM";</code> i <code>nulstilVagtplanLaas()</code> (<code>Apps Script</code> linje 1881–1885) og klikker <strong>Kør</strong> i Apps Script-editoren.</li>
-                    </ul>
+                    <strong>Automatisk BOKS-advarsel på dansk lokation:</strong> Når et program på <code>SPORT LIVE</code> oprettes eller bekræftes med en <code>BOKS</code>-unit (f.eks. <code>BOKS 1</code>) på en dansk lokation, tilføjer systemet automatisk linjen: <em>"Vigtigt! Dette er <u>ikke</u> en SPORT LIVE OB-produktion, da signalet kommer udefra."</em> i både generelle og personlige notifikationsmails.
                 </div>
             </section>
 
@@ -1554,14 +1492,14 @@
                 </ul>
 
                 <h4>2. Ugentligt krydstjek af Basketligaen (hver mandag kl. 08.00)</h4>
-                <p>Hver mandag morgen mellem kl. 08.00 og 09.00 henter Google Apps Script automatisk hele det officielle kampprogram fra <strong>basketligaen.dk</strong> og sammenholder samtlige kampe fra dags dato og frem med produktionsdatabasen på <strong>Dato</strong>, <strong>Kampstart (Tid)</strong>, <strong>Hold</strong> (<code>Basketligaen: Hjemmehold - Udehold</code>, hvor <code>Gladsaxe BK</code> automatisk ligestilles med <code>Gladsaxe Basketball Klub</code> og <code>TBD</code>-pladsholdere ignoreres) samt <strong>Spillested</strong>.</p>
+                <p>Hver mandag morgen mellem kl. 08.00 og 09.00 henter systemet automatisk hele det officielle kampprogram fra <strong>basketligaen.dk</strong> og sammenholder samtlige kampe fra dags dato og frem med produktionsdatabasen på <strong>Dato</strong>, <strong>Kampstart (Tid)</strong>, <strong>Hold</strong> (<code>Basketligaen: Hjemmehold - Udehold</code>, hvor <code>Gladsaxe BK</code> automatisk ligestilles med <code>Gladsaxe Basketball Klub</code> og <code>TBD</code>-pladsholdere ignoreres) samt <strong>Spillested</strong>.</p>
                 <p>Resultatet sendes som en overskuelig HTML-rapport med emnet <em>"Ugentligt tjek af Basketligaen"</em> opdelt i manglende kampe, afvigelser på dato/tid/spillested eller en grøn kvittering, når alt stemmer 100 %.</p>
 
-                <h4>3. PDF-programoversigt &amp; Vagtrapport</h4>
+                <h4>3. PDF-produktionsoversigt &amp; Vagtrapport</h4>
                 <div class="grid-2">
                     <div class="info-card top-red">
-                        <h5><span class="ui-btn-demo" style="background:#dc3545;">↓ PDF</span> &nbsp;Programoversigt (alle roller)</h5>
-                        <p>Eksporterer den valgte periode i bredformat med ugenumre i venstre side:</p>
+                        <h5><span class="ui-btn-demo" style="background:#dc3545;">↓ PDF</span> &nbsp;Produktionsoversigt (alle roller)</h5>
+                        <p>Eksporterer oversigten over programmer i den valgte periode i bredformat med ugenumre i venstre side:</p>
                         <ul>
                             <li><strong>Under "Vis kun SPORT LIVE":</strong> Bruger <em>Skabelon 1</em> (viser <code>TX</code> som starttid, udelader <code>Kanal</code>-kolonnen, tilføjer <code>Ekspert/gæst</code> og placerer <code>Optagelse</code> på deres <code>Premieredato</code>).</li>
                             <li><strong>Under alle øvrige filtre:</strong> Bruger <em>Skabelon 2</em> (inkluderer <code>Kanal</code> og udelader <code>Ekspert/gæst</code>).</li>
@@ -1573,181 +1511,13 @@
                         <ul>
                             <li>Er samme person både kommentator og reporter på samme produktion, tæller det som <strong>1 vagt</strong> (Kommentator).</li>
                             <li>Tekster med <code>N/A</code> eller <code>"fra feed"</code> ignoreres automatisk.</li>
-                            <li>Sammenholder vagttallet mod <em>Aftalte Vagter</em> i <code>Brugere</code> og viser afvigelsen med grønt/rødt tal i parentes.</li>
+                            <li>Sammenholder vagttallet mod eventuelle faste månedlige vagtaftaler og viser afvigelsen med grønt/rødt tal i parentes.</li>
                         </ul>
                     </div>
                 </div>
 
                 <h4>4. Automatisk opdatering og natlig oprydning på tændte skærme</h4>
-                <p>En åben browserfane vedligeholder sig selv hvert <strong>10. minut</strong> – men venter altid høfligt, hvis du har et vindue åbent, et detaljekort foldet ud eller markøren stående i søgefeltet. Når skærmen er uforstyrret, henter den nye programdata i baggrunden, opdaterer automatisk siden hvis koden på GitHub er ændret, og foretager en frisk genindlæsning første gang klokken passerer <strong>04.00</strong> på et nyt døgn (så <em>I dag</em>/<em>I morgen</em>-farver og månedsskift altid opdateres på faste kontorskærme, mens dine valgte filtre bevares).</p>
-
-                <div class="tech-note">
-                    <div class="tech-note-header">⚙️ Maskinrum &amp; Kodeparametre – Integrationer &amp; Baggrundsdrift</div>
-                    <ul>
-                        <li><strong>Sling iCal-URL og 90-dages horisont:</strong> Ligger i <code>Apps Script</code> → <code>opdaterMCRVagterFraSling()</code> på linje 773 (<code>icalUrl</code>) og linje 797 (<code>90 * 24 * 60 * 60 * 1000</code>). Ordlisten til OB-vogne ligger i <code>normaliserSlingObEnhed()</code> på linje 952–981.</li>
-                        <li><strong>Basketliga-parametre (ved ny sæson eller slutspil):</strong> Ligger samlet i <code>Apps Script</code> linje 1940–1944: <code>BASKETLIGA_RAPPORT_EMAIL</code> (<code>"ba@sport-live.dk"</code>), <code>BASKETLIGA_SEASON_UUID</code> (<code>"fg7gxxmm0w"</code>), <code>BASKETLIGA_SERIES_UUID</code> (<code>"m1ay3mpa4t"</code>), <code>BASKETLIGA_GAMETYPE_UUID</code> (<code>"aprlbjgxlp"</code> for Grundspil) og <code>BASKETLIGA_SAESON_START</code> (<code>"2026-08-01"</code>).</li>
-                        <li><strong>10-minutters interval og kl. 04.00-grænse i browseren:</strong> Ligger i <code>app.js</code> på linje 3926 (<code>nu.getHours() &gt;= 4</code>) og linje 3968 (<code>600000</code> millisekunder = 10 min.).</li>
-                    </ul>
-                </div>
-            </section>
-
-            <!-- ================================================================ -->
-            <!-- SEKTION 9: SAMLET PARAMETER- & KODEKATALOG (KUN I TEKNISK TILSTAND) -->
-            <!-- ================================================================ -->
-            <section class="manual-section tech-only-section" id="sek-9" data-roles="laeser,admin,superadmin">
-                <div class="section-header">
-                    <div class="section-title-group">
-                        <span class="section-badge-num" style="background: var(--tech-bg);">9</span>
-                        <h3>Administrator-opslagsværk: Alle justerbare kodeparametre &amp; triggere</h3>
-                    </div>
-                    <div class="role-tags">
-                        <span class="role-tag" style="background:#18202c; color:#fbd38d;">Kun synlig med Tekniske kodenoter</span>
-                    </div>
-                </div>
-
-                <p>Denne sektion vises kun, når skydeknappen <strong>Tekniske kodenoter</strong> er slået til, og fungerer som dit hurtige opslagsværk, når du vil justere grænseværdier, tider, farver eller sæson-ID'er i koden.</p>
-
-                <h4>A. Hurtigtabel over parametre i koden</h4>
-                <div class="table-wrap">
-                    <table class="doc-table">
-                        <thead>
-                            <tr>
-                                <th>Hvad vil du ændre?</th>
-                                <th>Fil &amp; linje</th>
-                                <th>Funktion / Variabel at søge efter</th>
-                                <th>Aktuel værdi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>Apps Script Web App URL</td>
-                                <td><code>app.js</code> (linje 1)</td>
-                                <td><code>const scriptURL</code></td>
-                                <td><code>https://script.google.com/.../exec</code></td>
-                            </tr>
-                            <tr>
-                                <td>Hvornår <code>!</code>-advarsel tænder for næste måned</td>
-                                <td><code>app.js</code> (linje 1826)</td>
-                                <td><code>skalViseAdvarsel()</code> → <code>dageTilNaesteMaaned &gt; 14</code></td>
-                                <td><code>14</code> dage før månedsskift</td>
-                            </tr>
-                            <tr>
-                                <td>Transportmargin for OB 7 / OB 9 mellem lokationer</td>
-                                <td><code>app.js</code> (linje 2143)</td>
-                                <td><code>const OB_TRANSPORT_MARGIN_MIN</code></td>
-                                <td><code>60</code> minutter efter <code>Sluttid</code></td>
-                            </tr>
-                            <tr>
-                                <td>Farver på kanal-badges i tabellen</td>
-                                <td><code>app.js</code> (linje 2353–2363)</td>
-                                <td><code>tegnTabel()</code> → <code>badgeBg</code></td>
-                                <td>Hex-koder (f.eks. <code>#dc5e11</code>)</td>
-                            </tr>
-                            <tr>
-                                <td>Farver på <em>I dag</em> og <em>I morgen</em></td>
-                                <td><code>app.js</code> (linje 2417 &amp; 2420)</td>
-                                <td><code>datoCelleStyle</code> (<code>erIdag</code> / <code>erImorgen</code>)</td>
-                                <td><code>#a3d9b1</code> (grøn) / <code>#ffe58f</code> (gul)</td>
-                            </tr>
-                            <tr>
-                                <td>Standardvarigheder pr. sportsgren (auto-sluttid)</td>
-                                <td><code>app.js</code> (linje 3652–3662)</td>
-                                <td><code>autoUdfyldSluttid()</code> → <code>hentVarighed()</code></td>
-                                <td><code>60–180</code> minutter</td>
-                            </tr>
-                            <tr>
-                                <td>Automatisk optakt (TX) på SPORT LIVE</td>
-                                <td><code>app.js</code> (linje 3722–3736)</td>
-                                <td><code>hentAftaltOptaktMinutter()</code> → <code>optaktRegler</code></td>
-                                <td><code>30</code>, <code>20</code> og <code>10</code> minutter</td>
-                            </tr>
-                            <tr>
-                                <td>Årstals-rækkevidde i toppen af siden</td>
-                                <td><code>app.js</code> (linje 3794)</td>
-                                <td><code>for (let a = 2026; a &lt;= aktueltAar + 2; a++)</code></td>
-                                <td>Fra <code>2026</code> til <code>aktuelt år + 2</code></td>
-                            </tr>
-                            <tr>
-                                <td>Baggrundsopdatering &amp; natlig reload i browser</td>
-                                <td><code>app.js</code> (linje 3926 &amp; 3968)</td>
-                                <td><code>nu.getHours() &gt;= 4</code> / <code>600000</code></td>
-                                <td>Kl. <code>04:00</code> / hvert <code>10.</code> minut</td>
-                            </tr>
-                            <tr>
-                                <td>Blinkende overlap-firkanter (størrelse/farve/fart)</td>
-                                <td><code>style.css</code> (linje 383–413)</td>
-                                <td><code>.overlap-indicator</code> / <code>.overlap-indicator-yellow</code></td>
-                                <td><code>8px × 8px</code>, <code>#dc3545</code> / <code>#ffc107</code>, <code>2s</code></td>
-                            </tr>
-                            <tr>
-                                <td>Sling iCal-link &amp; antal dage frem</td>
-                                <td><code>Apps Script</code> (linje 773 &amp; 797)</td>
-                                <td><code>opdaterMCRVagterFraSling()</code> → <code>icalUrl</code> / <code>omHalvfemsDage</code></td>
-                                <td><code>90</code> dage frem</td>
-                            </tr>
-                            <tr>
-                                <td>Tidsvindue for 2-timers TX-påmindelse</td>
-                                <td><code>Apps Script</code> (linje 1501)</td>
-                                <td><code>sendTxReminders()</code> → <code>diffMinutter</code></td>
-                                <td><code>110–125</code> min. før start</td>
-                            </tr>
-                            <tr>
-                                <td>Tidsvindue for 30-minutters E2E-påmindelse</td>
-                                <td><code>Apps Script</code> (linje 1569)</td>
-                                <td><code>sendTxReminders()</code> → <code>diffMinutterE2E</code></td>
-                                <td><code>18–33</code> min. før start</td>
-                            </tr>
-                            <tr>
-                                <td>Klokkeslæt og varsel for bemandings-påmindelser</td>
-                                <td><code>Apps Script</code> (linje 1430, 1667, 1672)</td>
-                                <td><code>nuTime === 9</code> samt <code>nuDag + 2</code> / <code>nuDag + 7</code></td>
-                                <td>Kl. <code>09.00</code> (<code>2</code> og <code>7</code> dage før)</td>
-                            </tr>
-                            <tr>
-                                <td>Oplåsning af udsendt månedsvagtplan</td>
-                                <td><code>Apps Script</code> (linje 1881–1885)</td>
-                                <td><code>nulstilVagtplanLaas()</code> → <code>maanedKey</code></td>
-                                <td>Sletter <code>VAGTPLAN_SENT_YYYY-MM</code></td>
-                            </tr>
-                            <tr>
-                                <td>Modtager &amp; sæson-UUID på Basketliga-tjek</td>
-                                <td><code>Apps Script</code> (linje 1940–1944)</td>
-                                <td><code>BASKETLIGA_RAPPORT_EMAIL</code>, <code>BASKETLIGA_SEASON_UUID</code> m.fl.</td>
-                                <td><code>ba@sport-live.dk</code> / <code>fg7gxxmm0w</code></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <h4>B. Oversigt over tidsstyrede triggere i Google Apps Script</h4>
-                <div class="table-wrap">
-                    <table class="doc-table">
-                        <thead>
-                            <tr>
-                                <th>Funktion i Apps Script</th>
-                                <th>Anbefalet trigger-interval</th>
-                                <th>Hvad triggeren udfører</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><code>opdaterMCRVagterFraSling</code></td>
-                                <td>Tidsstyret (f.eks. hver 15. eller 30. minut / hver time)</td>
-                                <td>Henter Sling iCal-feedet og opdaterer fanen <code>MCR</code> samt kolonnerne <code>Unit</code> (OB-vogn) og <code>Producer</code> i <code>Ark1</code>.</td>
-                            </tr>
-                            <tr>
-                                <td><code>sendTxReminders</code></td>
-                                <td>Tidsstyret hvert 5. eller 10. minut</td>
-                                <td>Udsender 2-timers TX-påmindelser (Bold+ / Ekstra Bladet+), 30-min. End-2-End test-påmindelser og afvikler kl. 09.00 dagens bemandingstjek (2 og 7 dage før).</td>
-                            </tr>
-                            <tr>
-                                <td><code>tjekBasketligaKampprogram</code></td>
-                                <td>Ugetimer: Hver mandag kl. 08.00–09.00</td>
-                                <td>Krydstjekker alle kommende kampe på <code>basketligaen.dk</code> mod <code>Ark1</code> og sender rapporten <em>"Ugentligt tjek af Basketligaen"</em>.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                <p>En åben browserfane vedligeholder sig selv hvert <strong>10. minut</strong> – men venter altid høfligt, hvis du har et vindue åbent, et detaljekort foldet ud eller markøren stående i søgefeltet. Når skærmen er uforstyrret, henter den nye programdata i baggrunden, opdaterer automatisk siden hvis systemet er opdateret, og foretager en frisk genindlæsning første gang klokken passerer <strong>04.00</strong> på et nyt døgn (så <em>I dag</em>/<em>I morgen</em>-farver og månedsskift altid opdateres på faste kontorskærme, mens dine valgte filtre bevares).</p>
             </section>
 
         </main>
@@ -1755,7 +1525,6 @@
 
     <script>
         (function() {
-            const techCheckbox = document.getElementById('toggleTechNotes');
             const searchInput = document.getElementById('manualSearch');
             const clearBtn = document.getElementById('btnClearManualSearch');
             const statusBanner = document.getElementById('searchStatusBanner');
@@ -1763,30 +1532,7 @@
             const tocLinks = Array.from(document.querySelectorAll('#tocList .nav-link'));
             const roleBtns = Array.from(document.querySelectorAll('.role-pill-btn'));
 
-            // 1. Gendan teknisk visning fra URL (?admin=1) eller localStorage
-            const params = new URLSearchParams(window.location.search);
-            let initialTech = false;
-            try {
-                initialTech = params.get('admin') === '1' || localStorage.getItem('sportlive_manual_tech') === 'true';
-            } catch (e) {}
-
-            function setTechMode(on) {
-                techCheckbox.checked = on;
-                document.body.classList.toggle('show-tech', on);
-                try {
-                    localStorage.setItem('sportlive_manual_tech', on ? 'true' : 'false');
-                } catch (e) {}
-                if (searchInput.value.trim() !== '') {
-                    filterManual();
-                }
-            }
-
-            techCheckbox.addEventListener('change', function() {
-                setTechMode(this.checked);
-            });
-            setTechMode(initialTech);
-
-            // 2. Rolle-fremhævning i venstre side
+            // 1. Rolle-fremhævning i venstre side
             roleBtns.forEach(btn => {
                 btn.addEventListener('click', function() {
                     roleBtns.forEach(b => b.classList.remove('active'));
@@ -1804,7 +1550,7 @@
                 });
             });
 
-            // 3. Hurtigsøgning på tværs af sektioner
+            // 2. Hurtigsøgning på tværs af sektioner
             function filterManual() {
                 const q = searchInput.value.trim().toLowerCase();
                 clearBtn.style.display = q.length > 0 ? 'block' : 'none';
@@ -1815,33 +1561,16 @@
                     return;
                 }
 
-                const techActive = document.body.classList.contains('show-tech');
                 let synlige = 0;
-
                 sections.forEach(sec => {
-                    if (sec.classList.contains('tech-only-section') && !techActive) {
-                        sec.style.display = 'none';
-                        return;
-                    }
-
-                    // Søg kun i synlig tekst (udelad skjulte tech-bokse når teknisk tilstand er slået fra)
-                    let sogeTekst = '';
-                    if (techActive) {
-                        sogeTekst = sec.textContent.toLowerCase();
-                    } else {
-                        const klon = sec.cloneNode(true);
-                        klon.querySelectorAll('.tech-note').forEach(n => n.remove());
-                        sogeTekst = klon.textContent.toLowerCase();
-                    }
-
-                    const match = sogeTekst.includes(q);
+                    const match = sec.textContent.toLowerCase().includes(q);
                     sec.style.display = match ? 'block' : 'none';
                     if (match) synlige++;
                 });
 
                 statusBanner.style.display = 'block';
                 statusBanner.textContent = synlige === 0
-                    ? `Ingen afsnit matchede "${searchInput.value.trim()}". Prøv evt. at slå "Tekniske kodenoter" til, hvis du søger efter et variabel- eller funktionsnavn.`
+                    ? `Ingen afsnit matchede "${searchInput.value.trim()}". Prøv et andet søgeord.`
                     : `Viser ${synlige} ${synlige === 1 ? 'sektion' : 'sektioner'}, der indeholder "${searchInput.value.trim()}".`;
             }
 
@@ -1863,7 +1592,7 @@
                 }
             });
 
-            // 4. Aktiv markering i indholdsfortegnelsen ved scroll
+            // 3. Aktiv markering i indholdsfortegnelsen ved scroll
             window.addEventListener('scroll', function() {
                 let currentId = 'sek-1';
                 for (const sec of sections) {
