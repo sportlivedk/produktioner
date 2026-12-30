@@ -72,23 +72,42 @@
         }
 
         #photo-canvas {
+            position: relative;
             display: block;
             width: 100%;
             height: 100%;
+            z-index: 1;
+        }
+
+        #photo-return-hint {
+            position: absolute;
+            padding-top: 1.35vh;
+            font-size: 0.85vw;
+            font-weight: 600;
+            color: #949494;
+            letter-spacing: 0.02em;
+            line-height: 1;
+            text-align: right;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+            pointer-events: none;
+            user-select: none;
+            z-index: 2;
         }
 
         /* Ensfarvet #fdfdfd-gardin (SolidColorDrawQuad uden tekstur), så selve fotoet står 100% stille under fade */
         #photo-veil {
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
+            top: -2vh;
+            left: -2vw;
+            right: -2vw;
+            bottom: -6vh;
             background-color: #fdfdfd;
             opacity: 1;
             transition: opacity 1.15s cubic-bezier(0.4, 0.0, 0.2, 1);
             pointer-events: none;
             backface-visibility: hidden;
+            z-index: 3;
         }
 
         /* --- STRUKTUR TIL CENTRERING AF NEDTÆLLING --- */
@@ -463,6 +482,7 @@
     <div id="photo-container">
         <div class="photo-stage" id="photo-stage">
             <canvas id="photo-canvas"></canvas>
+            <div id="photo-return-hint">Kalenderen vender tilbage om 20 sek.</div>
             <div id="photo-veil"></div>
         </div>
     </div>
@@ -553,13 +573,22 @@
             const dpr = Math.min(2, window.devicePixelRatio || 1);
             const viewportKey = `${vwPx}x${vhPx}@${dpr}`;
 
+            const cssPhotoW = Math.round(vwPx * 0.75);
+            const cssPhotoH = Math.round(vhPx * 0.75);
+            const cssPad = Math.ceil(Math.max(72, vwPx * 0.022));
+
+            const returnHint = document.getElementById('photo-return-hint');
+            if (returnHint) {
+                const nyRight = cssPad + 'px';
+                const nyTop = (cssPad + cssPhotoH) + 'px';
+                if (returnHint.style.right !== nyRight) returnHint.style.right = nyRight;
+                if (returnHint.style.top !== nyTop) returnHint.style.top = nyTop;
+            }
+
             if (canvas.dataset.klarFotoUrl === url && canvas.dataset.klarViewport === viewportKey) {
                 return true;
             }
 
-            const cssPhotoW = Math.round(vwPx * 0.75);
-            const cssPhotoH = Math.round(vhPx * 0.75);
-            const cssPad = Math.ceil(Math.max(72, vwPx * 0.022));
             const cssStageW = cssPhotoW + cssPad * 2;
             const cssStageH = cssPhotoH + cssPad * 2;
 
@@ -882,6 +911,7 @@
 
         function skiftTilNedtaellingVisuelt() {
             pendingPhotoAttemptId++;
+            stopFotoNedtaelling();
             const cal = document.getElementById('calendar-container');
             const nl = document.getElementById('next-live-container');
             const photoContainer = document.getElementById('photo-container');
@@ -918,6 +948,7 @@
 
         function skiftTilKalenderVisuelt(onFadeOutDone) {
             pendingPhotoAttemptId++;
+            stopFotoNedtaelling();
             const cal = document.getElementById('calendar-container');
             const nl = document.getElementById('next-live-container');
             const photoContainer = document.getElementById('photo-container');
@@ -1059,6 +1090,7 @@
             nl.style.pointerEvents = 'none';
 
             if (komFraFoto) {
+                stopFotoNedtaelling();
                 photoVeil.style.willChange = 'opacity';
                 photoVeil.style.transition = '';
                 photoVeil.style.opacity = '1';
@@ -1086,6 +1118,7 @@
             erFotoSynligtEllerFaderUd = true;
             sidstVisteFotoUrl = valgtUrl;
             naestePauseErFoto = false; // Næste 5-minutters visning bliver nedtællingssiden
+            nulstilFotoNedtaellingTekst();
 
             photoContainer.style.visibility = 'visible';
             void photoContainer.offsetHeight;
@@ -1113,9 +1146,65 @@
                 return;
             }
 
+            // Start 20-sekunders nedtællingen under fotoet (synkroniseret med gardinets indblænding)
+            startFotoNedtaelling(attemptId, Date.now() + FOTO_FADE_TID_MS + FOTO_VISNING_MS);
+
             // Hent næste foto til hukommelsen efter indblændingen er faldet helt til ro (uden at røre det synlige canvas)
             planlaegBaggrundsForudindlaesning(FOTO_FADE_TID_MS + 600);
             rotationTimeoutId = setTimeout(visKalenderSkaerm, FOTO_FADE_TID_MS + FOTO_VISNING_MS);
+        }
+
+        let fotoNedtaellingTimeoutId = null;
+        const FOTO_NEDTAELLING_PREFIX = 'Kalenderen vender tilbage om ';
+        const FOTO_NEDTAELLING_SUFFIX = ' sek.';
+
+        function stopFotoNedtaelling() {
+            if (fotoNedtaellingTimeoutId) {
+                clearTimeout(fotoNedtaellingTimeoutId);
+                fotoNedtaellingTimeoutId = null;
+            }
+        }
+
+        function saetFotoNedtaellingSekunder(sek) {
+            const el = document.getElementById('photo-return-hint');
+            if (!el) return;
+            const nyTekst = FOTO_NEDTAELLING_PREFIX + sek + FOTO_NEDTAELLING_SUFFIX;
+            if (el.textContent !== nyTekst) {
+                el.textContent = nyTekst;
+            }
+        }
+
+        function nulstilFotoNedtaellingTekst() {
+            stopFotoNedtaelling();
+            saetFotoNedtaellingSekunder(Math.max(1, Math.round(FOTO_VISNING_MS / 1000)));
+        }
+
+        function startFotoNedtaelling(attemptId, fotoSlutMs) {
+            stopFotoNedtaelling();
+            const totalSek = Math.max(1, Math.round(FOTO_VISNING_MS / 1000));
+            saetFotoNedtaellingSekunder(totalSek);
+
+            function tickFotoSekund() {
+                fotoNedtaellingTimeoutId = null;
+                if (attemptId !== pendingPhotoAttemptId || activeView !== 'photo' || isLockedForE2E) {
+                    return;
+                }
+                const restMs = fotoSlutMs - Date.now();
+                if (restMs <= 50) {
+                    saetFotoNedtaellingSekunder(1);
+                    return;
+                }
+                const sekNu = Math.max(1, Math.min(totalSek, Math.ceil((restMs - 40) / 1000)));
+                saetFotoNedtaellingSekunder(sekNu);
+
+                if (sekNu > 1) {
+                    const naesteSkiftOmMs = Math.max(50, restMs - ((sekNu - 1) * 1000) + 15);
+                    fotoNedtaellingTimeoutId = setTimeout(tickFotoSekund, naesteSkiftOmMs);
+                }
+            }
+
+            const foersteSkiftOmMs = Math.max(100, fotoSlutMs - Date.now() - ((totalSek - 1) * 1000) + 15);
+            fotoNedtaellingTimeoutId = setTimeout(tickFotoSekund, foersteSkiftOmMs);
         }
 
         function visNedtaellingSkaerm() {
