@@ -81,18 +81,29 @@
 
         #photo-return-hint {
             position: absolute;
+            display: grid;
+            justify-items: start;
             padding-top: 1.35vh;
             font-size: 0.85vw;
             font-weight: 600;
             color: #949494;
             letter-spacing: 0.02em;
             line-height: 1;
-            text-align: right;
+            text-align: left;
             white-space: nowrap;
             font-variant-numeric: tabular-nums;
             pointer-events: none;
             user-select: none;
             z-index: 2;
+        }
+
+        #photo-return-sizer,
+        #photo-return-text {
+            grid-area: 1 / 1;
+        }
+
+        #photo-return-sizer {
+            visibility: hidden;
         }
 
         /* Ensfarvet #fdfdfd-gardin (SolidColorDrawQuad uden tekstur), så selve fotoet står 100% stille under fade */
@@ -482,7 +493,10 @@
     <div id="photo-container">
         <div class="photo-stage" id="photo-stage">
             <canvas id="photo-canvas"></canvas>
-            <div id="photo-return-hint">Kalenderen vender tilbage om 20 sek.</div>
+            <div id="photo-return-hint">
+                <span id="photo-return-sizer" aria-hidden="true">Kalenderen vender tilbage om 20 sek.</span>
+                <span id="photo-return-text">Kalenderen vender tilbage om 20 sek.</span>
+            </div>
             <div id="photo-veil"></div>
         </div>
     </div>
@@ -1166,7 +1180,7 @@
         }
 
         function saetFotoNedtaellingSekunder(sek) {
-            const el = document.getElementById('photo-return-hint');
+            const el = document.getElementById('photo-return-text');
             if (!el) return;
             const nyTekst = FOTO_NEDTAELLING_PREFIX + sek + FOTO_NEDTAELLING_SUFFIX;
             if (el.textContent !== nyTekst) {
@@ -1176,7 +1190,15 @@
 
         function nulstilFotoNedtaellingTekst() {
             stopFotoNedtaelling();
-            saetFotoNedtaellingSekunder(Math.max(1, Math.round(FOTO_VISNING_MS / 1000)));
+            const totalSek = Math.max(1, Math.round(FOTO_VISNING_MS / 1000));
+            const sizerEl = document.getElementById('photo-return-sizer');
+            if (sizerEl) {
+                const sizerTekst = FOTO_NEDTAELLING_PREFIX + totalSek + FOTO_NEDTAELLING_SUFFIX;
+                if (sizerEl.textContent !== sizerTekst) {
+                    sizerEl.textContent = sizerTekst;
+                }
+            }
+            saetFotoNedtaellingSekunder(totalSek);
         }
 
         function startFotoNedtaelling(attemptId, fotoSlutMs) {
